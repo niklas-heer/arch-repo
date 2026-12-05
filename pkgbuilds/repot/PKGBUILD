@@ -1,13 +1,16 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=repot
 pkgver=0.4.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Keep every Git repository on a machine organised, current and portable'
 arch=('x86_64' 'aarch64')
 url='https://github.com/niklas-heer/repot'
 license=('MIT')
 depends=('git' 'glibc' 'libgcc')
-optdepends=('github-cli: recognize squash/rebase-merged GitHub PRs during sync')
+optdepends=(
+  'github-cli: recognize merged PRs, publish GitHub repos, and detect renames'
+  'glab: publish GitLab repositories'
+)
 conflicts=('repot-bin')
 options=('!strip' '!debug')
 

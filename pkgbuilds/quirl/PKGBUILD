@@ -1,12 +1,16 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=quirl
 pkgver=0.7.0
-pkgrel=1
+pkgrel=2
 pkgdesc='A well-stirred shell with typed data pipelines and a Lua extension SDK'
 arch=('x86_64' 'aarch64')
 url='https://github.com/niklas-heer/quirl'
 license=('MIT')
 depends=('glibc' 'libgcc')
+optdepends=(
+  'zsh: import zsh completions into quirl index'
+  'xdg-utils: open generated docs'
+)
 conflicts=('quirl-bin')
 options=('!strip' '!debug')
 
