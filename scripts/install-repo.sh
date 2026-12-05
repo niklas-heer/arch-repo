@@ -33,6 +33,10 @@ fi
 echo "==> Importing and locally signing key ${EXPECTED_FPR}"
 pacman-key --add "$tmp_key"
 pacman-key --lsign-key "$EXPECTED_FPR"
+# Ensure non-root pacman queries (pacman -Si, omarchy pkg install) can read
+# pubring.gpg when verifying signed repo databases (private keys remain 0700/0600).
+chmod 755 /etc/pacman.d/gnupg
+chmod 644 /etc/pacman.d/gnupg/pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg 2>/dev/null || true
 
 if grep -qE "^\[${REPO_NAME}\]$" /etc/pacman.conf; then
   echo "==> [${REPO_NAME}] is already configured in /etc/pacman.conf"
