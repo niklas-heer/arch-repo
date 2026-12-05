@@ -1,0 +1,61 @@
+name: Update repot
+
+on:
+  schedule:
+    - cron: '47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-repot-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch latest repot release and update PKGBUILD
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/niklas-heer/repot/releases/latest > /tmp/release.json
+          tag=$(jq -r .tag_name /tmp/release.json)
+          version=${tag#v}
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          gh release download "$tag" --repo niklas-heer/repot --pattern SHA256SUMS --dir /tmp --clobber
+          python3 scripts/update-repot.py /tmp/release.json /tmp/SHA256SUMS pkgbuilds/repot/PKGBUILD
+          if git diff --quiet -- pkgbuilds/repot/PKGBUILD; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open update PR
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          branch="update/repot-${VERSION}"
+          if [[ "$(gh pr list --state all --head "$branch" --json number --jq length)" -gt 0 ]]; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -b "$branch"
+          git add pkgbuilds/repot/PKGBUILD
+          git commit -m "chore(repot): update to ${VERSION}"
+          git push origin "$branch"
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "chore(repot): update to ${VERSION}" \
+            --body "Updates \`pkgbuilds/repot/PKGBUILD\` to \`v${VERSION}\` using verified \`SHA256SUMS\` from \`niklas-heer/repot\`. Merging this PR builds, GPG-signs, and publishes the updated package."

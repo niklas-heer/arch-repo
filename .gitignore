@@ -1,0 +1,19 @@
+# Build artifacts
+*.pkg.tar.*
+*.pkg.tar.*.sig
+*.db
+*.db.*
+*.files
+*.files.*
+pkgbuilds/*/pkg/
+pkgbuilds/*/src/
+pkgbuilds/*/*.tar.gz
+pkgbuilds/*/*.tar.xz
+pkgbuilds/*/*.zip
+
+# Never commit private keys or secrets
+*.key
+*.pem
+*private*.asc
+*.passphrase
+.env

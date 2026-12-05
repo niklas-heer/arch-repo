@@ -1,0 +1,112 @@
+name: Build and publish Arch repo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pkgbuilds/**'
+      - 'scripts/build-repo.sh'
+      - '.github/workflows/publish.yml'
+  pull_request:
+    paths:
+      - 'pkgbuilds/**'
+      - 'scripts/build-repo.sh'
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arch-repo-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build & verify (x86_64)
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:base-devel
+    timeout-minutes: 20
+    steps:
+      - name: Install build prerequisites
+        run: |
+          pacman -Syu --noconfirm --needed git gnupg python
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+
+      - uses: actions/checkout@v4
+
+      - name: Import signing key
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          if [[ -z "$GPG_PRIVATE_KEY" || -z "$GPG_PASSPHRASE" ]]; then
+            echo "Error: GPG_PRIVATE_KEY and GPG_PASSPHRASE secrets must be configured" >&2
+            exit 1
+          fi
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -p "$GNUPGHOME"
+          chmod 700 "$GNUPGHOME"
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 --import 3<<<"$GPG_PASSPHRASE" <<<"$GPG_PRIVATE_KEY"
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+
+      - name: Build packages and repository database
+        env:
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          SIGN: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '1' || '0' }}
+        run: |
+          chmod +x scripts/build-repo.sh
+          OUT_DIR="$GITHUB_WORKSPACE/dist" ./scripts/build-repo.sh
+
+      - name: Smoke-test installing built packages with pacman
+        run: |
+          pacman -U --noconfirm dist/*.pkg.tar.zst
+          repot --version
+          repot --help >/dev/null
+          test -f /usr/share/bash-completion/completions/repot
+          test -f /usr/share/zsh/site-functions/_repot
+          test -f /usr/share/fish/vendor_completions.d/repot.fish
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-repo-x86_64
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish x86_64 release
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: arch-repo-x86_64
+          path: dist
+
+      - name: Publish signed repo files to x86_64 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="x86_64"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" \
+              --title "Arch Linux repository (x86_64)" \
+              --notes "Signed pacman repository for x86_64. Managed automatically by GitHub Actions."
+          fi
+
+          # Remove stale package assets no longer present in the newly built repo
+          existing=$(gh release view "$tag" --json assets --jq '.assets[].name')
+          for asset in $existing; do
+            if [[ ! -f "dist/$asset" ]]; then
+              gh release delete-asset "$tag" "$asset" --yes
+            fi
+          done
+
+          gh release upload "$tag" dist/* --clobber
