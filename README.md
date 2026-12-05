@@ -39,6 +39,7 @@ curl -fsSL https://raw.githubusercontent.com/niklas-heer/arch-repo/main/scripts/
 
 | Package | Upstream | Description |
 |---------|----------|-------------|
+| `ardia-bin` | [`ardia-browser/ardia`](https://github.com/ardia-browser/ardia) | Chromium-based browser with Arc's sidebar and Dia's polish |
 | `repot` | [`niklas-heer/repot`](https://github.com/niklas-heer/repot) | Keep every Git repository on a machine organised, current and portable |
 
 ## Security model

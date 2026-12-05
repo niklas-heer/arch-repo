@@ -77,7 +77,7 @@ jobs:
           SigLevel = Required DatabaseRequired
           Server = file://${GITHUB_WORKSPACE}/dist
           EOF
-            pacman -Sy --noconfirm repot
+            pacman -Sy --noconfirm repot ardia-bin
           else
             pacman -U --noconfirm dist/*.pkg.tar.zst
           fi
@@ -86,6 +86,8 @@ jobs:
           test -f /usr/share/bash-completion/completions/repot
           test -f /usr/share/zsh/site-functions/_repot
           test -f /usr/share/fish/vendor_completions.d/repot.fish
+          test -x /usr/bin/ardia
+          test -x /usr/lib/ardia/ardia-launch
 
       - uses: actions/upload-artifact@v7.0.1
         with:

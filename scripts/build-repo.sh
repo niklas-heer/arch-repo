@@ -42,7 +42,7 @@ for pkgdir in pkgbuilds/*; do
 
   if [[ $EUID -eq 0 ]]; then
     chown -R builder:builder "$work"
-    su -s /bin/bash builder -c "cd '$work' && makepkg -fc --noconfirm"
+    su -s /bin/bash builder -c "cd '$work' && makepkg -fsc --noconfirm"
   else
     (cd "$work" && makepkg -fc --noconfirm)
   fi
