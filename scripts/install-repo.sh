@@ -1,61 +1,81 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_NAME="nheer"
-GITHUB_REPO="niklas-heer/arch-repo"
-EXPECTED_FPR="29F568AE95EC90318408C9EAC6720BECE8A51E58"
-KEY_URL="https://raw.githubusercontent.com/${GITHUB_REPO}/main/public-key.asc"
-SERVER_URL="https://github.com/${GITHUB_REPO}/releases/download/\$arch"
+run_root() {
+  if [[ $EUID -eq 0 ]]; then
+    "$@"
+  else
+    sudo "$@"
+  fi
+}
 
-if [[ $EUID -ne 0 ]]; then
-  exec sudo -E "$0" "$@"
-fi
+main() {
+  local repo_name="nheer"
+  local github_repo="niklas-heer/arch-repo"
+  local expected_fpr="29F568AE95EC90318408C9EAC6720BECE8A51E58"
+  local key_url="https://raw.githubusercontent.com/${github_repo}/main/public-key.asc"
+  local server_url="https://github.com/${github_repo}/releases/download/\$arch"
+  local pacman_conf="${PACMAN_CONF:-/etc/pacman.conf}"
 
-tmp_key=$(mktemp)
-trap 'rm -f "$tmp_key"' EXIT
+  local tmp_key
+  tmp_key=$(mktemp)
+  trap 'rm -f -- "${tmp_key:-}"' EXIT
 
-script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-if [[ -f "$script_dir/../public-key.asc" ]]; then
-  cp "$script_dir/../public-key.asc" "$tmp_key"
-else
-  echo "==> Downloading signing key from ${KEY_URL}"
-  curl -fsSL "$KEY_URL" -o "$tmp_key"
-fi
+  local script_path="${BASH_SOURCE[0]:-}"
+  local local_key=""
+  if [[ -n "$script_path" && -f "$script_path" ]]; then
+    local script_dir
+    script_dir=$(cd -- "$(dirname -- "$script_path")" && pwd)
+    if [[ -f "$script_dir/../public-key.asc" ]]; then
+      local_key="$script_dir/../public-key.asc"
+    fi
+  fi
 
-actual_fpr=$(gpg --show-keys --with-colons "$tmp_key" | awk -F: '/^fpr:/ {print $10; exit}')
-if [[ "$actual_fpr" != "$EXPECTED_FPR" ]]; then
-  echo "Error: GPG key fingerprint mismatch!" >&2
-  echo "  Expected: $EXPECTED_FPR" >&2
-  echo "  Got:      $actual_fpr" >&2
-  exit 1
-fi
+  if [[ -n "$local_key" ]]; then
+    cp "$local_key" "$tmp_key"
+  else
+    echo "==> Downloading signing key from ${key_url}"
+    curl -fsSL "$key_url" -o "$tmp_key"
+  fi
 
-echo "==> Importing and locally signing key ${EXPECTED_FPR}"
-pacman-key --add "$tmp_key"
-pacman-key --lsign-key "$EXPECTED_FPR"
-# Ensure non-root pacman queries (pacman -Si, omarchy pkg install) can read
-# pubring.gpg when verifying signed repo databases (private keys remain 0700/0600).
-chmod 755 /etc/pacman.d/gnupg
-chmod 644 /etc/pacman.d/gnupg/pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg 2>/dev/null || true
+  local actual_fpr
+  actual_fpr=$(gpg --show-keys --with-colons "$tmp_key" | awk -F: '/^fpr:/ {print $10; exit}')
+  if [[ "$actual_fpr" != "$expected_fpr" ]]; then
+    echo "Error: GPG key fingerprint mismatch!" >&2
+    echo "  Expected: $expected_fpr" >&2
+    echo "  Got:      $actual_fpr" >&2
+    exit 1
+  fi
 
-if grep -qE "^\[${REPO_NAME}\]$" /etc/pacman.conf; then
-  echo "==> [${REPO_NAME}] is already configured in /etc/pacman.conf"
-else
-  backup="/etc/pacman.conf.bak.$(date +%s)"
-  cp /etc/pacman.conf "$backup"
-  echo "==> Backed up /etc/pacman.conf to ${backup}"
-  cat >> /etc/pacman.conf <<EOF
+  echo "==> Importing and locally signing key ${expected_fpr}"
+  run_root pacman-key --add "$tmp_key"
+  run_root pacman-key --lsign-key "$expected_fpr"
+  # Ensure non-root pacman queries (pacman -Si, omarchy pkg install) can read
+  # pubring.gpg when verifying signed repo databases (private keys remain 0700/0600).
+  run_root chmod 755 /etc/pacman.d/gnupg
+  run_root bash -c 'chmod 644 /etc/pacman.d/gnupg/pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg 2>/dev/null || true'
 
-[${REPO_NAME}]
+  if grep -qE "^\[${repo_name}\]$" "$pacman_conf"; then
+    echo "==> [${repo_name}] is already configured in ${pacman_conf}"
+  else
+    local backup="${pacman_conf}.bak.$(date +%s)"
+    run_root cp "$pacman_conf" "$backup"
+    echo "==> Backed up ${pacman_conf} to ${backup}"
+    run_root tee -a "$pacman_conf" >/dev/null <<EOF
+
+[${repo_name}]
 SigLevel = Required DatabaseRequired
-Server = ${SERVER_URL}
+Server = ${server_url}
 EOF
-  echo "==> Added [${REPO_NAME}] repository to /etc/pacman.conf"
-fi
+    echo "==> Added [${repo_name}] repository to ${pacman_conf}"
+  fi
 
-echo "==> Syncing pacman databases"
-pacman -Sy
+  echo "==> Syncing pacman databases"
+  run_root pacman -Sy
 
-echo ""
-echo "Done! You can now install packages with:"
-echo "  omarchy pkg add repot"
+  echo ""
+  echo "Done! You can now install packages with:"
+  echo "  omarchy pkg add repot"
+}
+
+main "$@"
