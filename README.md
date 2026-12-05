@@ -53,3 +53,17 @@ curl -fsSL https://raw.githubusercontent.com/niklas-heer/arch-repo/main/scripts/
 1. Create `pkgbuilds/<name>/PKGBUILD`.
 2. Push or merge to `main` — `.github/workflows/publish.yml` builds inside `archlinux:base-devel`, GPG-signs the package and database, and publishes to the `x86_64` GitHub Release.
 3. Install with `omarchy pkg add <name>`.
+
+## Local signing & secret sync with 1Password
+
+The signing key lives in 1Password (`Private` → `Arch Repo GPG Signing Key`). You can build and sign locally without keeping a private key on disk:
+
+```bash
+SIGN=1 op run --env-file=.env.op -- ./scripts/build-repo.sh
+```
+
+To sync rotated secrets from 1Password to GitHub Actions:
+
+```bash
+./scripts/sync-gh-secrets.sh
+```

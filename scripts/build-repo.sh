@@ -6,6 +6,22 @@ OUT_DIR="${OUT_DIR:-$(pwd)/dist}"
 SIGN="${SIGN:-0}"
 GPG_KEY_FPR="${GPG_KEY_FPR:-29F568AE95EC90318408C9EAC6720BECE8A51E58}"
 
+TMP_GNUPGHOME=""
+cleanup() {
+  if [[ -n "$TMP_GNUPGHOME" && -d "$TMP_GNUPGHOME" ]]; then
+    rm -rf "$TMP_GNUPGHOME"
+  fi
+}
+trap cleanup EXIT
+
+if [[ "$SIGN" == "1" && -n "${GPG_PRIVATE_KEY:-}" ]]; then
+  TMP_GNUPGHOME=$(mktemp -d)
+  chmod 700 "$TMP_GNUPGHOME"
+  export GNUPGHOME="$TMP_GNUPGHOME"
+  gpg --batch --pinentry-mode loopback --passphrase-fd 3 --import \
+    3<<<"$GPG_PASSPHRASE" <<<"$GPG_PRIVATE_KEY"
+fi
+
 mkdir -p "$OUT_DIR"
 
 sign_file() {
