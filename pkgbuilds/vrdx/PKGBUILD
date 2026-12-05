@@ -1,0 +1,29 @@
+# Maintainer: Niklas Heer <me@nheer.io>
+pkgname=vrdx
+pkgver=0.4.0
+pkgrel=1
+pkgdesc='Engineering decisions in portable Markdown'
+arch=('x86_64' 'aarch64')
+url='https://github.com/niklas-heer/vrdx'
+license=('MIT')
+depends=('glibc' 'libgcc')
+conflicts=('vrdx-bin')
+options=('!strip' '!debug')
+
+source_x86_64=("${url}/releases/download/v${pkgver}/vrdx-v${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
+source_aarch64=("${url}/releases/download/v${pkgver}/vrdx-v${pkgver}-aarch64-unknown-linux-gnu.tar.gz")
+sha256sums_x86_64=('449167da6a68f01413d70c0d1411342ebc9802d797e0a9f7603ed13be708be87')
+sha256sums_aarch64=('16b16ee2e4874f5cefc4f19cad21d05970bed31a649fe28e507d0725a2ba3790')
+
+check() {
+  local dir="${srcdir}/vrdx-v${pkgver}-${CARCH}-unknown-linux-gnu"
+  "${dir}/vrdx" --version | grep -qx "vrdx ${pkgver}"
+  "${dir}/vrdx" guide --json | grep -q '"ok":true'
+}
+
+package() {
+  local dir="${srcdir}/vrdx-v${pkgver}-${CARCH}-unknown-linux-gnu"
+  install -Dm755 "${dir}/vrdx" "${pkgdir}/usr/bin/vrdx"
+  install -Dm644 "${dir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "${dir}/README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}

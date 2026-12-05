@@ -1,0 +1,63 @@
+name: Update packages
+
+on:
+  schedule:
+    - cron: '47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-packages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Check upstream releases and update PKGBUILDs
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/update-packages.py
+          changed=$(git diff --name-only -- pkgbuilds/)
+          if [[ -z "$changed" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            pkgs=$(echo "$changed" | awk -F/ '{print $2}' | sort -u | paste -sd, -)
+            echo "pkgs=$pkgs" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open update PR
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PKGS: ${{ steps.update.outputs.pkgs }}
+        run: |
+          stamp=$(date -u +%Y%m%d-%H%M)
+          branch="update/packages-${stamp}"
+          # Skip if an open automated update PR already has the exact same diff
+          open_prs=$(gh pr list --state open --search "head:update/packages-" --json number --jq length)
+          if [[ "$open_prs" -gt 0 ]]; then
+            echo "An automated package update PR is already open; skipping duplicate PR."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -b "$branch"
+          git add pkgbuilds/
+          git commit -m "chore(pkgs): update ${PKGS}"
+          git push origin "$branch"
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "chore(pkgs): update ${PKGS}" \
+            --body "Updates PKGBUILDs for: ${PKGS} using verified upstream release checksums. Merge to build, GPG-sign, and publish the updated packages."

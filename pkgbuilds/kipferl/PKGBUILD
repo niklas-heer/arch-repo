@@ -1,0 +1,26 @@
+# Maintainer: Niklas Heer <me@nheer.io>
+pkgname=kipferl
+pkgver=0.9.0
+pkgrel=1
+pkgdesc='Bake Python CLI apps into fast standalone binaries'
+arch=('x86_64' 'aarch64')
+url='https://github.com/niklas-heer/kipferl'
+license=('MIT')
+depends=()
+conflicts=('kipferl-bin')
+options=('!strip' '!debug')
+
+source_x86_64=("kipferl-${pkgver}-x86_64::${url}/releases/download/v${pkgver}/kipferl-linux-x86_64")
+source_aarch64=("kipferl-${pkgver}-aarch64::${url}/releases/download/v${pkgver}/kipferl-linux-aarch64")
+sha256sums_x86_64=('aa93d8af6f050f8be1c60dedb34ef748c854074ca7bd55e5b807e6176be0fb33')
+sha256sums_aarch64=('34702c923dfb9687fab16b70d334c9e363359e7c5e05ce86ee52cfc8fa0d846c')
+noextract=("kipferl-${pkgver}-x86_64" "kipferl-${pkgver}-aarch64")
+
+check() {
+  chmod +x "${srcdir}/kipferl-${pkgver}-${CARCH}"
+  "${srcdir}/kipferl-${pkgver}-${CARCH}" --version | grep -q "Kipferl v${pkgver}"
+}
+
+package() {
+  install -Dm755 "${srcdir}/kipferl-${pkgver}-${CARCH}" "${pkgdir}/usr/bin/kipferl"
+}

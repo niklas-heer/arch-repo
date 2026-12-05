@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Check upstream GitHub releases and update pkgbuilds/*/PKGBUILD checksums."""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class PackageSpec:
+    name: str
+    repo: str
+    x86_64_asset: str  # format string with {version}
+    aarch64_asset: str  # format string with {version}
+    checksum_mode: str = "sha256sums"  # "sha256sums" or "per_asset_sha256"
+
+
+PACKAGES: list[PackageSpec] = [
+    PackageSpec(
+        name="kipferl",
+        repo="niklas-heer/kipferl",
+        x86_64_asset="kipferl-linux-x86_64",
+        aarch64_asset="kipferl-linux-aarch64",
+        checksum_mode="per_asset_sha256",
+    ),
+    PackageSpec(
+        name="latchrun",
+        repo="niklas-heer/latchrun",
+        x86_64_asset="latchrun-v{version}-x86_64-unknown-linux-gnu.tar.gz",
+        aarch64_asset="latchrun-v{version}-aarch64-unknown-linux-gnu.tar.gz",
+    ),
+    PackageSpec(
+        name="quirl",
+        repo="niklas-heer/quirl",
+        x86_64_asset="quirl-v{version}-x86_64-unknown-linux-gnu.tar",
+        aarch64_asset="quirl-v{version}-aarch64-unknown-linux-gnu.tar",
+    ),
+    PackageSpec(
+        name="repot",
+        repo="niklas-heer/repot",
+        x86_64_asset="repot-{version}-x86_64-unknown-linux-gnu.tar.gz",
+        aarch64_asset="repot-{version}-aarch64-unknown-linux-gnu.tar.gz",
+    ),
+    PackageSpec(
+        name="sceno",
+        repo="niklas-heer/sceno",
+        x86_64_asset="sceno_linux_amd64.tar.gz",
+        aarch64_asset="sceno_linux_arm64.tar.gz",
+    ),
+    PackageSpec(
+        name="sideporch",
+        repo="niklas-heer/sideporch",
+        x86_64_asset="sideporch-{version}-x86_64-unknown-linux-musl.tar.gz",
+        aarch64_asset="sideporch-{version}-aarch64-unknown-linux-musl.tar.gz",
+    ),
+    PackageSpec(
+        name="tdx",
+        repo="niklas-heer/tdx",
+        x86_64_asset="tdx-linux-amd64",
+        aarch64_asset="tdx-linux-arm64",
+    ),
+    PackageSpec(
+        name="vrdx",
+        repo="niklas-heer/vrdx",
+        x86_64_asset="vrdx-v{version}-x86_64-unknown-linux-gnu.tar.gz",
+        aarch64_asset="vrdx-v{version}-aarch64-unknown-linux-gnu.tar.gz",
+    ),
+]
+
+
+def parse_checksums(text: str) -> dict[str, str]:
+    checksums: dict[str, str] = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        digest = parts[0]
+        filename = pathlib.PurePosixPath(parts[-1].lstrip("*")).name
+        if re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+            checksums[filename] = digest.lower()
+    return checksums
+
+
+def parse_single_sha256(text: str) -> str:
+    token = text.strip().split()[0]
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", token):
+        raise ValueError(f"Invalid sha256 file content: {text!r}")
+    return token.lower()
+
+
+def update_pkgbuild_text(
+    pkgbuild_text: str, version: str, sha_x86_64: str, sha_aarch64: str
+) -> str:
+    current_ver_match = re.search(r"^pkgver=(.+)$", pkgbuild_text, re.MULTILINE)
+    if not current_ver_match:
+        raise ValueError("Could not locate pkgver in PKGBUILD")
+    current_ver = current_ver_match.group(1).strip().strip("'\"")
+
+    updated = re.sub(
+        r"^pkgver=.*$", f"pkgver={version}", pkgbuild_text, count=1, flags=re.MULTILINE
+    )
+    if current_ver != version:
+        updated = re.sub(
+            r"^pkgrel=.*$", "pkgrel=1", updated, count=1, flags=re.MULTILINE
+        )
+    updated = re.sub(
+        r"^sha256sums_x86_64=.*$",
+        f"sha256sums_x86_64=('{sha_x86_64}')",
+        updated,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    updated = re.sub(
+        r"^sha256sums_aarch64=.*$",
+        f"sha256sums_aarch64=('{sha_aarch64}')",
+        updated,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    return updated
+
+
+def gh_json(endpoint: str) -> dict:
+    raw = subprocess.check_output(["gh", "api", endpoint], text=True)
+    return json.loads(raw)
+
+
+def fetch_checksums(spec: PackageSpec, tag: str, version: str) -> tuple[str, str]:
+    x86_asset = spec.x86_64_asset.format(version=version)
+    arm_asset = spec.aarch64_asset.format(version=version)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = pathlib.Path(tmp)
+        if spec.checksum_mode == "sha256sums":
+            subprocess.check_call(
+                [
+                    "gh",
+                    "release",
+                    "download",
+                    tag,
+                    "--repo",
+                    spec.repo,
+                    "--pattern",
+                    "SHA256SUMS",
+                    "--dir",
+                    tmp,
+                    "--clobber",
+                ]
+            )
+            sums = parse_checksums((tmp_path / "SHA256SUMS").read_text(encoding="utf-8"))
+            if x86_asset not in sums or arm_asset not in sums:
+                raise KeyError(
+                    f"{spec.name} {tag}: missing {x86_asset} or {arm_asset} in SHA256SUMS"
+                )
+            return sums[x86_asset], sums[arm_asset]
+
+        if spec.checksum_mode == "per_asset_sha256":
+            digests = []
+            for asset in (x86_asset, arm_asset):
+                sha_name = f"{asset}.sha256"
+                subprocess.check_call(
+                    [
+                        "gh",
+                        "release",
+                        "download",
+                        tag,
+                        "--repo",
+                        spec.repo,
+                        "--pattern",
+                        sha_name,
+                        "--dir",
+                        tmp,
+                        "--clobber",
+                    ]
+                )
+                digests.append(
+                    parse_single_sha256((tmp_path / sha_name).read_text(encoding="utf-8"))
+                )
+            return digests[0], digests[1]
+
+        raise ValueError(f"Unknown checksum mode: {spec.checksum_mode}")
+
+
+def main(argv: list[str]) -> int:
+    repo_root = pathlib.Path(__file__).resolve().parent.parent
+    selected = set(argv[1:]) if len(argv) > 1 else None
+    updated_packages: list[tuple[str, str]] = []
+
+    for spec in PACKAGES:
+        if selected and spec.name not in selected:
+            continue
+        pkgbuild_path = repo_root / "pkgbuilds" / spec.name / "PKGBUILD"
+        if not pkgbuild_path.exists():
+            continue
+
+        release = gh_json(f"repos/{spec.repo}/releases/latest")
+        tag = release["tag_name"]
+        if not re.fullmatch(r"v?\d+\.\d+\.\d+", tag):
+            print(f"Skipping {spec.name}: non-semver tag {tag!r}", file=sys.stderr)
+            continue
+        version = tag.lstrip("v")
+
+        sha_x86, sha_arm = fetch_checksums(spec, tag, version)
+        original = pkgbuild_path.read_text(encoding="utf-8")
+        updated = update_pkgbuild_text(original, version, sha_x86, sha_arm)
+        if updated != original:
+            pkgbuild_path.write_text(updated, encoding="utf-8")
+            updated_packages.append((spec.name, version))
+            print(f"Updated {spec.name} -> {version}")
+        else:
+            print(f"Up to date: {spec.name} ({version})")
+
+    if updated_packages:
+        summary = ", ".join(f"{name} {ver}" for name, ver in updated_packages)
+        print(f"UPDATED={summary}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
