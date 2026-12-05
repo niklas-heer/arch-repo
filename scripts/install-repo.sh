@@ -74,7 +74,9 @@ EOF
   run_root pacman -Sy
 
   echo ""
-  echo "Done! You can now install packages with:"
+  echo "Done! Install your first package with a full upgrade:"
+  echo "  sudo pacman -Syu nheer/repot"
+  echo "Or on Omarchy (after upgrading):"
   echo "  omarchy pkg add repot"
 }
 
