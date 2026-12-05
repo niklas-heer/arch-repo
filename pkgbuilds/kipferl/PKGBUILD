@@ -1,7 +1,7 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=kipferl
-pkgver=0.9.0
-pkgrel=2
+pkgver=0.9.1
+pkgrel=1
 pkgdesc='Bake Python CLI apps into fast standalone binaries'
 arch=('x86_64' 'aarch64')
 url='https://github.com/niklas-heer/kipferl'
@@ -15,8 +15,8 @@ source=("kipferl-${pkgver}-LICENSE::https://raw.githubusercontent.com/niklas-hee
 source_x86_64=("kipferl-${pkgver}-x86_64::${url}/releases/download/v${pkgver}/kipferl-linux-x86_64")
 source_aarch64=("kipferl-${pkgver}-aarch64::${url}/releases/download/v${pkgver}/kipferl-linux-aarch64")
 sha256sums=('293272d554b42785d56d4b35f0f4f608f837811ce476f72e5128b2b5690b58b8')
-sha256sums_x86_64=('aa93d8af6f050f8be1c60dedb34ef748c854074ca7bd55e5b807e6176be0fb33')
-sha256sums_aarch64=('34702c923dfb9687fab16b70d334c9e363359e7c5e05ce86ee52cfc8fa0d846c')
+sha256sums_x86_64=('87a50765c845d4328a6e375c6faabedb8de816f02bc7d466c15487bc0f2756c9')
+sha256sums_aarch64=('e26b1d8e30dea2e15bdbb5fee67ddb6d6a513121d22e58641fee22a064d42abc')
 noextract=("kipferl-${pkgver}-x86_64" "kipferl-${pkgver}-aarch64")
 
 check() {

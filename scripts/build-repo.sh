@@ -5,6 +5,7 @@ REPO_NAME="${REPO_NAME:-nheer}"
 OUT_DIR="${OUT_DIR:-$(pwd)/dist}"
 SIGN="${SIGN:-0}"
 GPG_KEY_FPR="${GPG_KEY_FPR:-29F568AE95EC90318408C9EAC6720BECE8A51E58}"
+export PACKAGER="${PACKAGER:-Niklas Heer <me@nheer.io>}"
 
 TMP_GNUPGHOME=""
 cleanup() {

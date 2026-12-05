@@ -1,7 +1,7 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=repot
-pkgver=0.4.0
-pkgrel=2
+pkgver=0.4.1
+pkgrel=1
 pkgdesc='Keep every Git repository on a machine organised, current and portable'
 arch=('x86_64' 'aarch64')
 url='https://github.com/niklas-heer/repot'
@@ -16,8 +16,8 @@ options=('!strip' '!debug')
 
 source_x86_64=("${url}/releases/download/v${pkgver}/repot-${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
 source_aarch64=("${url}/releases/download/v${pkgver}/repot-${pkgver}-aarch64-unknown-linux-gnu.tar.gz")
-sha256sums_x86_64=('384b268b32403219cdffe8f4e76f34fd9142bda3238a8cbe8745343b9958f209')
-sha256sums_aarch64=('17fa6810b9397d035252fff45e9b9e5c5312ef0d92e668f192e3a1611f5de8ea')
+sha256sums_x86_64=('30778819690759c444c7c64edfd8712fd3d10ccf06f573ce5c22571245856835')
+sha256sums_aarch64=('04e1ee594c25e0a72874ea1530b77d3cb4bdaf294e6c2be113450044ce003157')
 
 check() {
   "${srcdir}/repot" --version | grep -qx "repot ${pkgver}"

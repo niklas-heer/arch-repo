@@ -1,7 +1,7 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=tdx
-pkgver=0.15.0
-pkgrel=2
+pkgver=0.15.1
+pkgrel=1
 pkgdesc='Your todos, in markdown, at terminal speed'
 arch=('x86_64' 'aarch64')
 url='https://github.com/niklas-heer/tdx'
@@ -19,8 +19,8 @@ source=("tdx-${pkgver}-LICENSE::https://raw.githubusercontent.com/niklas-heer/td
 source_x86_64=("tdx-${pkgver}-x86_64::${url}/releases/download/v${pkgver}/tdx-linux-amd64")
 source_aarch64=("tdx-${pkgver}-aarch64::${url}/releases/download/v${pkgver}/tdx-linux-arm64")
 sha256sums=('293272d554b42785d56d4b35f0f4f608f837811ce476f72e5128b2b5690b58b8')
-sha256sums_x86_64=('5ae8e1c0eb2619c371feb00fbd7f66785e9b6ed2728bb35991211d2b47a25d7f')
-sha256sums_aarch64=('d53a7ac6ec77231e79fca6a3d633e0f0c28b42899b17d16e5156d5736c3e1f13')
+sha256sums_x86_64=('9ae45dc1404fce2d9f6d573f11f3abd7d7a540d6a307c11f64a4c0253713dd1a')
+sha256sums_aarch64=('47a0e4002af61082a9ff2a0c382011a7c351a9c76efa1521bdf79569cc953131')
 noextract=("tdx-${pkgver}-x86_64" "tdx-${pkgver}-aarch64")
 
 check() {
@@ -34,7 +34,9 @@ package() {
   install -Dm644 "${srcdir}/tdx-${pkgver}-LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
   install -dm755 \
     "${pkgdir}/usr/share/bash-completion/completions" \
+    "${pkgdir}/usr/share/zsh/site-functions" \
     "${pkgdir}/usr/share/fish/vendor_completions.d"
   "${srcdir}/tdx-${pkgver}-${CARCH}" completion bash > "${pkgdir}/usr/share/bash-completion/completions/tdx"
+  "${srcdir}/tdx-${pkgver}-${CARCH}" completion zsh > "${pkgdir}/usr/share/zsh/site-functions/_tdx"
   "${srcdir}/tdx-${pkgver}-${CARCH}" completion fish > "${pkgdir}/usr/share/fish/vendor_completions.d/tdx.fish"
 }
