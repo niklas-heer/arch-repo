@@ -1,47 +1,37 @@
-# nheer: Arch Linux and Omarchy package repository
+<p align="center">
+  <img src="assets/header.png" width="880" alt="[nheer]: Signed packages for Arch Linux and Omarchy">
+</p>
 
-This is my package repository for Arch Linux and Omarchy on `x86_64` (64-bit Intel and AMD). Add it once, and you can install my command-line tools and the Ardia browser with `pacman`, and they update with the rest of your system.
+<p align="center">
+  <a href="https://github.com/niklas-heer/arch-repo/actions/workflows/publish.yml"><img src="https://github.com/niklas-heer/arch-repo/actions/workflows/publish.yml/badge.svg" alt="Build and publish"></a>
+  <img src="https://img.shields.io/badge/arch-x86__64-1793D1" alt="x86_64">
+  <a href="#trust-and-verification"><img src="https://img.shields.io/badge/GPG-Ed25519%20signed-F59E0B" alt="GPG Ed25519 signed"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/niklas-heer/arch-repo" alt="License"></a>
+</p>
 
-- **Prebuilt.** You download ready-made packages. Nothing compiles on your machine.
-- **Signed.** Every package and the package list carry a GPG signature. `pacman` refuses anything that fails the check.
-- **`x86_64` only.** There are no ARM builds yet.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#packages">Packages</a> ·
+  <a href="#updates">Updates</a> ·
+  <a href="#trust-and-verification">Trust and verification</a> ·
+  <a href="#remove-the-repository">Remove</a>
+</p>
 
-`pacman` calls the repository `[nheer]`, the name of its section in `/etc/pacman.conf`. You can also use it when installing a package, for example `nheer/repot`. On macOS, the same tools are in my [Homebrew tap](https://github.com/niklas-heer/homebrew-tap).
+---
 
-## Packages
+Add `[nheer]` once to install my command-line tools and the Ardia browser on Arch Linux and [Omarchy](https://omarchy.org) with `pacman`. Every package updates alongside the rest of your system.
 
-### Tools by Niklas Heer
+- **Prebuilt binaries.** Download ready-made packages for `x86_64` (64-bit Intel and AMD). Nothing compiles on your machine.
+- **GPG-signed.** One Ed25519 key signs every package and the package database. `pacman` blocks anything that fails verification.
+- **System-managed updates.** Run `omarchy update` or `sudo pacman -Syu` as usual.
 
-| Package | What it does | Upstream |
-| --- | --- | --- |
-| `kipferl` | Turns Python command-line apps into standalone binaries. | [niklas-heer/kipferl](https://github.com/niklas-heer/kipferl) |
-| `latchrun` | Runs local command sessions with scoped credential access. | [niklas-heer/latchrun](https://github.com/niklas-heer/latchrun) |
-| `quirl` | A well-stirred shell with typed data pipelines and a Lua extension SDK. | [niklas-heer/quirl](https://github.com/niklas-heer/quirl) |
-| `repot` | Organizes and updates Git repositories across your machine. | [niklas-heer/repot](https://github.com/niklas-heer/repot) |
-| `sceno` | Creates architecture diagrams and slide decks from KDL text files. | [niklas-heer/sceno](https://github.com/niklas-heer/sceno) |
-| `sideporch` | Runs self-hosted team chat from a single static binary. | [niklas-heer/sideporch](https://github.com/niklas-heer/sideporch) |
-| `tdx` | Manages Markdown to-do lists from the terminal. | [niklas-heer/tdx](https://github.com/niklas-heer/tdx) |
-| `vrdx` | Records engineering decisions in Markdown. | [niklas-heer/vrdx](https://github.com/niklas-heer/vrdx) |
+In `/etc/pacman.conf`, the repository section is named `[nheer]`, so you can also qualify any package name as `nheer/<package>`. ARM64 (`aarch64`) builds are not available yet. On macOS, the same command-line tools live in my [Homebrew tap](https://github.com/niklas-heer/homebrew-tap).
 
-### Third-party packages
+## Quick start
 
-| Package | What it does | Upstream |
-| --- | --- | --- |
-| `ardia-bin` | Repacks the official Linux release of Ardia, a Chromium-based browser with Arc's sidebar and Dia's polish. Installs the `ardia` command. | [ardia.dev](https://ardia.dev), [ardia-browser/ardia](https://github.com/ardia-browser/ardia) |
+### 1. Add the repository
 
-## Install
-
-### Quick setup
-
-The [installer script](scripts/install-repo.sh) asks for your `sudo` password and makes these changes:
-
-1. It downloads the repository's public signing key and stops if the fingerprint does not match `29F5 68AE 95EC 9031 8408 C9EA C672 0BEC E8A5 1E58`.
-2. It imports the key into pacman's keyring and marks it as trusted on this machine (`pacman-key --lsign-key`).
-3. It sets `/etc/pacman.d/gnupg` to mode `755` and its public keyring files (`pubring.gpg`, `trustdb.gpg`) to `644`. Non-root commands such as `pacman -Si` and `omarchy pkg install` need that to verify signed package lists. Private keys stay private.
-4. It backs up `/etc/pacman.conf` to `/etc/pacman.conf.bak.<timestamp>`, then appends the `[nheer]` section if it is not already there.
-5. It refreshes pacman's package lists with `pacman -Sy`.
-
-It installs no packages, and running it again is safe.
+Run the [setup script](scripts/install-repo.sh). It asks for `sudo`, verifies the signing key fingerprint, backs up `/etc/pacman.conf`, adds `[nheer]`, and refreshes `pacman`. It installs no packages, and running it again is safe.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/niklas-heer/arch-repo/main/scripts/install-repo.sh | bash
@@ -55,20 +45,47 @@ less install-repo.sh
 bash install-repo.sh
 ```
 
+<details>
+<summary>What the setup script changes</summary>
+
+1. Downloads [`public-key.asc`](public-key.asc) and stops if the fingerprint does not match `29F5 68AE 95EC 9031 8408 C9EA C672 0BEC E8A5 1E58`.
+2. Imports the key into `pacman`'s keyring and trusts it locally (`pacman-key --lsign-key`).
+3. Sets `/etc/pacman.d/gnupg` to mode `755` and its public keyring files (`pubring.gpg`, `trustdb.gpg`) to `644`. Non-root queries such as `pacman -Si` and `omarchy pkg` need read access to verify signed package databases. Private keys stay private.
+4. Backs up `/etc/pacman.conf` to `/etc/pacman.conf.bak.<timestamp>`, then appends the `[nheer]` section if it is missing.
+5. Syncs `pacman`'s package databases with `pacman -Sy`.
+
+</details>
+
+### 2. Install packages
+
+Install your first package together with a full system upgrade so Arch stays in sync:
+
+```bash
+sudo pacman -Syu nheer/repot
+```
+
+Once your system is up to date, browse or install any package directly:
+
+```bash
+pacman -Sl nheer              # list every package in [nheer]
+omarchy pkg add repot         # install on Omarchy
+sudo pacman -S nheer/repot    # install on Arch Linux
+```
+
 ### Manual setup
 
-These steps do the same thing by hand.
+If you prefer to configure `[nheer]` yourself instead of running the script:
 
-1. Download the signing key and check its fingerprint:
+1. Download the signing key and verify its fingerprint:
 
    ```bash
    curl -fsSLO https://raw.githubusercontent.com/niklas-heer/arch-repo/main/public-key.asc
    gpg --show-keys --with-fingerprint public-key.asc
    ```
 
-   Continue only if the output shows `29F5 68AE 95EC 9031 8408 C9EA C672 0BEC E8A5 1E58`.
+   Continue only if the fingerprint is `29F5 68AE 95EC 9031 8408 C9EA C672 0BEC E8A5 1E58`.
 
-2. Import the key, trust it locally, and make pacman's public keyring readable for non-root queries:
+2. Import the key, trust it locally, and allow non-root `pacman` queries to read the public keyring:
 
    ```bash
    sudo pacman-key --add public-key.asc
@@ -77,7 +94,7 @@ These steps do the same thing by hand.
    sudo chmod 644 /etc/pacman.d/gnupg/pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg
    ```
 
-3. Back up `/etc/pacman.conf`, then append this section at the end. `pacman` expands `$arch` automatically.
+3. Back up `/etc/pacman.conf`, then append this section at the end (`pacman` expands `$arch` automatically):
 
    ```ini
    [nheer]
@@ -85,27 +102,61 @@ These steps do the same thing by hand.
    Server = https://github.com/niklas-heer/arch-repo/releases/download/$arch
    ```
 
-### Install a package
+4. Sync and install with `sudo pacman -Syu nheer/<package>`.
 
-After setup, install your first package together with a full system upgrade so Arch stays in sync:
+## Packages
 
-```bash
-sudo pacman -Syu nheer/repot
-```
+### Command-line tools by Niklas Heer
 
-Once your system is up to date, you can browse or install packages directly:
+| Package | What it does | Upstream |
+| --- | --- | --- |
+| `kipferl` | Turns Python command-line apps into standalone binaries. | [niklas-heer/kipferl](https://github.com/niklas-heer/kipferl) |
+| `latchrun` | Runs local command sessions with scoped credential access. | [niklas-heer/latchrun](https://github.com/niklas-heer/latchrun) |
+| `quirl` | A shell with typed data pipelines and a Lua extension SDK. | [niklas-heer/quirl](https://github.com/niklas-heer/quirl) |
+| `repot` | Organizes and updates Git repositories across your machine. | [niklas-heer/repot](https://github.com/niklas-heer/repot) |
+| `sceno` | Creates architecture diagrams and slide decks from KDL text files. | [niklas-heer/sceno](https://github.com/niklas-heer/sceno) |
+| `sideporch` | Runs self-hosted team chat from a single static binary. | [niklas-heer/sideporch](https://github.com/niklas-heer/sideporch) |
+| `tdx` | Manages Markdown to-do lists from the terminal. | [niklas-heer/tdx](https://github.com/niklas-heer/tdx) |
+| `vrdx` | Records engineering decisions in Markdown. | [niklas-heer/vrdx](https://github.com/niklas-heer/vrdx) |
 
-```bash
-pacman -Sl nheer
-omarchy pkg add repot       # Omarchy
-sudo pacman -S nheer/repot  # Arch Linux
-```
+### Third-party packages
+
+| Package | What it does | Upstream |
+| --- | --- | --- |
+| `ardia-bin` | Repacks the official Linux release of Ardia, a Chromium-based browser with Arc's sidebar and Dia's polish. Installs the `ardia` command. | [ardia.dev](https://ardia.dev), [ardia-browser/ardia](https://github.com/ardia-browser/ardia) |
 
 ## Updates
 
 Packages from `[nheer]` update with the rest of your system. Run `omarchy update` on Omarchy or `sudo pacman -Syu` on Arch Linux.
 
-An hourly workflow checks all packages for new releases and opens a pull request here. Merging it builds, signs, and publishes the update.
+An hourly workflow checks every package for new upstream releases, verifies its SHA-256 checksums, and opens a pull request here. Merging that pull request builds, signs, and publishes the updated packages.
+
+## Trust and verification
+
+Adding a third-party repository means trusting its maintainer, because `pacman` installs packages as root. Here is what the signatures verify and what they do not.
+
+**What the signatures cover.** One dedicated Ed25519 GPG key signs every package and package database (`nheer.db` and `nheer.files`):
+
+```text
+Niklas Heer (Arch Package Signing) <me@nheer.io>
+29F5 68AE 95EC 9031 8408 C9EA C672 0BEC E8A5 1E58
+```
+
+With `SigLevel = Required DatabaseRequired`, `pacman` refuses any package or package database that fails signature verification. A tampered download or swapped release asset fails that check.
+
+**How packages are built.** GitHub Actions builds every package in a clean `archlinux:base-devel` container from the recipes in [`pkgbuilds/`](pkgbuilds/). Each `PKGBUILD` pins the SHA-256 hash of its downloaded files, so `makepkg` stops if a download does not match. The workflow signs the packages and databases, smoke-tests installation with `pacman`, and publishes the files to the [`x86_64` release](https://github.com/niklas-heer/arch-repo/releases/tag/x86_64).
+
+**What the signatures do not cover.** A signature proves a package came from this repository's build. It does not guarantee the software inside has no bugs. I write and release the eight tools in the first table myself. Ardia comes from the Ardia project, and I repack its official Linux archive without auditing its source.
+
+**Verify your setup.** Run these commands to inspect the trusted key, list available packages, and confirm signature validation on an installed package:
+
+```bash
+pacman-key --list-keys 29F568AE95EC90318408C9EAC6720BECE8A51E58
+pacman -Sl nheer
+pacman -Qi repot
+```
+
+In `pacman -Qi`, `Validated By` shows `Signature` when the package passed signature verification.
 
 ## Remove the repository
 
@@ -116,57 +167,31 @@ An hourly workflow checks all packages for new releases and opens a pull request
    sudo pacman -Rns repot
    ```
 
-2. Remove the `[nheer]` section from `/etc/pacman.conf` in an editor (the `[nheer]` header, `SigLevel`, and `Server` lines).
+2. Remove the `[nheer]` section (the header, `SigLevel`, and `Server` lines) from `/etc/pacman.conf`.
 
-3. Remove the signing key and cached package lists:
+3. Delete the signing key and cached package databases:
 
    ```bash
    sudo pacman-key --delete 29F568AE95EC90318408C9EAC6720BECE8A51E58
    sudo rm -f /var/lib/pacman/sync/nheer.*
    ```
 
-The setup script leaves a backup at `/etc/pacman.conf.bak.<timestamp>`. Delete it once you no longer need it.
-
-## Trust and verification
-
-Adding a third-party repository means trusting its maintainer, since `pacman` installs packages as root. This section explains what the signatures verify and what they do not.
-
-**What the signatures cover.** One dedicated Ed25519 GPG key signs every package and package list (`nheer.db` and `nheer.files`):
-
-```text
-Niklas Heer (Arch Package Signing) <me@nheer.io>
-29F5 68AE 95EC 9031 8408 C9EA C672 0BEC E8A5 1E58
-```
-
-With `SigLevel = Required DatabaseRequired`, `pacman` rejects any package or database without a valid signature from this key. A tampered download or swapped release asset fails that check.
-
-**How packages are built.** GitHub Actions builds every package in a clean `archlinux:base-devel` container from the recipes in [`pkgbuilds/`](pkgbuilds/). Each `PKGBUILD` pins the SHA-256 hash of its downloaded files, and `makepkg` stops if a download does not match. The workflow then signs the packages and databases and uploads them to the [`x86_64` release](https://github.com/niklas-heer/arch-repo/releases/tag/x86_64).
-
-**What the signatures do not cover.** A signature proves a package came from my build. It does not guarantee the software inside has no bugs. I write and release the eight tools in the first table myself. Ardia comes from the Ardia project, and I repack its official Linux archive without auditing its source.
-
-**Check your setup.** Run these commands to verify the trusted key, repository listing, and signature validation on an installed package:
-
-```bash
-pacman-key --list-keys 29F568AE95EC90318408C9EAC6720BECE8A51E58
-pacman -Sl nheer
-pacman -Qi repot
-```
-
-In `pacman -Qi`, `Validated By` lists `Signature` when the package passed signature verification.
+The setup script leaves a backup at `/etc/pacman.conf.bak.<timestamp>`. You can delete it once you no longer need it.
 
 ## Problems and requests
 
-Open an [issue](https://github.com/niklas-heer/arch-repo/issues) if repository setup fails or a package is out of date. Report bugs in a tool itself in that tool's upstream repository.
+Open an [issue](https://github.com/niklas-heer/arch-repo/issues) if repository setup fails or a package is out of date. Report bugs in an individual tool or browser in its upstream repository.
 
 ---
 
-## Maintainer notes
+<details>
+<summary>Maintainer notes</summary>
 
-Everything below is for maintaining this repository. Users do not need it.
+Everything in this section is for maintaining this repository. Users do not need it.
 
 ### Publishing workflows
 
-- [`publish.yml`](.github/workflows/publish.yml) runs on pushes to `main` that touch `pkgbuilds/`, `scripts/build-repo.sh`, or the workflow itself. It builds all packages with [`scripts/build-repo.sh`](scripts/build-repo.sh), signs them, installs them from the signed local repository as a test, and updates the `x86_64` release.
+- [`publish.yml`](.github/workflows/publish.yml) runs on pushes to `main` that touch `pkgbuilds/`, `scripts/build-repo.sh`, or the workflow itself. It builds all packages with [`scripts/build-repo.sh`](scripts/build-repo.sh), signs them, installs them from the signed local repository as a smoke test, and updates the `x86_64` release.
 - [`update-packages.yml`](.github/workflows/update-packages.yml) runs hourly. It runs [`scripts/update-packages.py`](scripts/update-packages.py) to compare each `PKGBUILD` against upstream releases and opens a pull request with updated versions and SHA-256 hashes.
 
 ### Add a package
@@ -193,3 +218,5 @@ After updating the key or passphrase in 1Password, sync both to GitHub Actions s
 ```
 
 A new key also requires replacing `public-key.asc` and updating the fingerprint in this README, `scripts/install-repo.sh`, `scripts/build-repo.sh`, and `.github/workflows/publish.yml`.
+
+</details>
