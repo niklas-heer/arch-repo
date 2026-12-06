@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=vrdx
-pkgver=0.4.1
+pkgver=0.4.2
 pkgrel=1
 pkgdesc='Engineering decisions in portable Markdown'
 arch=('x86_64' 'aarch64')
@@ -12,8 +12,8 @@ options=('!strip' '!debug')
 
 source_x86_64=("${url}/releases/download/v${pkgver}/vrdx-v${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
 source_aarch64=("${url}/releases/download/v${pkgver}/vrdx-v${pkgver}-aarch64-unknown-linux-gnu.tar.gz")
-sha256sums_x86_64=('6cfad82a97b0b2e3c23343f405ee092a1628390a65bd6785ec25253aaae1c0ec')
-sha256sums_aarch64=('f23ae57760eba1a5d101f0718338a40ebc3d3abafc704d78bf3dad74c7573d96')
+sha256sums_x86_64=('5a553102af49ac7748470cbdd323eb1fb79b683e375d07c99168507d3ac4b855')
+sha256sums_aarch64=('e94e5cf70b8076583084f78524e2c3c4422f2ede2cb34795f3569dade1edd3f2')
 
 check() {
   local dir="${srcdir}/vrdx-v${pkgver}-${CARCH}-unknown-linux-gnu"
