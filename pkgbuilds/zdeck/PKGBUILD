@@ -1,0 +1,36 @@
+# Maintainer: Niklas Heer <me@nheer.io>
+pkgname=zdeck
+pkgver=0.1.5
+pkgrel=1
+pkgdesc='A flight deck for Zsh: inline IDE interface over a persistent Zsh PTY'
+arch=('x86_64' 'aarch64')
+url='https://github.com/niklas-heer/zdeck'
+license=('MIT')
+depends=('glibc' 'libgcc' 'zsh')
+optdepends=(
+  'carapace-bin: rich subcommand, flag, and value completions'
+  'atuin: cross-session Ctrl-R history search and ghost text'
+  'zoxide: frecency directory completions and Alt-C jump overlay'
+  'git: status bar branch, dirty count, and ahead/behind badges'
+)
+conflicts=('zdeck-bin')
+options=('!strip' '!debug')
+
+source_x86_64=("${url}/releases/download/v${pkgver}/zdeck-v${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
+source_aarch64=("${url}/releases/download/v${pkgver}/zdeck-v${pkgver}-aarch64-unknown-linux-gnu.tar.gz")
+sha256sums_x86_64=('5716dfbd10ea06a64d9ffe55b92869fe822a7e038a541ad69b14e8c02e39c2e7')
+sha256sums_aarch64=('7573450fecd8901ae9c88085dabf6202c45c13819c524fd2fabecfa36d76d8fa')
+
+check() {
+  local dir="${srcdir}/zdeck-v${pkgver}-${CARCH}-unknown-linux-gnu"
+  "${dir}/zdeck" --version | grep -qx "zdeck ${pkgver}"
+  "${dir}/zdeck" themes | grep -q 'tokyo-night'
+  "${dir}/zdeck" doctor --json | grep -q '"checks"'
+}
+
+package() {
+  local dir="${srcdir}/zdeck-v${pkgver}-${CARCH}-unknown-linux-gnu"
+  install -Dm755 "${dir}/zdeck" "${pkgdir}/usr/bin/zdeck"
+  install -Dm644 "${dir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "${dir}/README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}

@@ -67,7 +67,7 @@ jobs:
           SIGNED: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '1' || '0' }}
         run: |
           unset GNUPGHOME
-          pkgs=(kipferl latchrun quirl repot sceno sideporch tdx vrdx)
+          pkgs=(kipferl latchrun quirl repot sceno sideporch tdx vrdx zdeck)
           if [[ "$SIGNED" == "1" ]]; then
             pacman-key --init
             pacman-key --add public-key.asc
@@ -91,6 +91,7 @@ jobs:
           sideporch --version
           tdx --version
           vrdx --version
+          zdeck --version
 
           test -f /usr/share/bash-completion/completions/repot
           test -f /usr/share/zsh/site-functions/_repot

@@ -78,6 +78,12 @@ PACKAGES: list[PackageSpec] = [
         x86_64_asset="vrdx-v{version}-x86_64-unknown-linux-gnu.tar.gz",
         aarch64_asset="vrdx-v{version}-aarch64-unknown-linux-gnu.tar.gz",
     ),
+    PackageSpec(
+        name="zdeck",
+        repo="niklas-heer/zdeck",
+        x86_64_asset="zdeck-v{version}-x86_64-unknown-linux-gnu.tar.gz",
+        aarch64_asset="zdeck-v{version}-aarch64-unknown-linux-gnu.tar.gz",
+    ),
 ]
 
 
