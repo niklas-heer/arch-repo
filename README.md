@@ -105,7 +105,7 @@ sudo pacman -S nheer/repot  # Arch Linux
 
 Packages from `[nheer]` update with the rest of your system. Run `omarchy update` on Omarchy or `sudo pacman -Syu` on Arch Linux.
 
-An hourly workflow checks my tools for new releases and opens a pull request here. Merging it builds, signs, and publishes the update. I update `ardia-bin` by hand.
+An hourly workflow checks all packages for new releases and opens a pull request here. Merging it builds, signs, and publishes the update.
 
 ## Remove the repository
 

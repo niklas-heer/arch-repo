@@ -17,11 +17,18 @@ class PackageSpec:
     name: str
     repo: str
     x86_64_asset: str  # format string with {version}
-    aarch64_asset: str  # format string with {version}
+    aarch64_asset: str | None = None  # format string with {version}, or None for x86_64-only
     checksum_mode: str = "sha256sums"  # "sha256sums" or "per_asset_sha256"
 
 
 PACKAGES: list[PackageSpec] = [
+    PackageSpec(
+        name="ardia-bin",
+        repo="ardia-browser/ardia",
+        x86_64_asset="Ardia-{version}-linux-x64.tar.xz",
+        aarch64_asset=None,
+        checksum_mode="per_asset_sha256",
+    ),
     PackageSpec(
         name="kipferl",
         repo="niklas-heer/kipferl",
@@ -97,35 +104,44 @@ def parse_single_sha256(text: str) -> str:
     return token.lower()
 
 
+def replace_once(pattern: str, repl: str, text: str, label: str) -> str:
+    updated, count = re.subn(pattern, repl, text, count=1, flags=re.MULTILINE)
+    if count != 1:
+        raise ValueError(f"Could not locate {label} in PKGBUILD")
+    return updated
+
+
 def update_pkgbuild_text(
-    pkgbuild_text: str, version: str, sha_x86_64: str, sha_aarch64: str
+    pkgbuild_text: str, version: str, sha_x86_64: str, sha_aarch64: str | None
 ) -> str:
     current_ver_match = re.search(r"^pkgver=(.+)$", pkgbuild_text, re.MULTILINE)
     if not current_ver_match:
         raise ValueError("Could not locate pkgver in PKGBUILD")
     current_ver = current_ver_match.group(1).strip().strip("'\"")
 
-    updated = re.sub(
-        r"^pkgver=.*$", f"pkgver={version}", pkgbuild_text, count=1, flags=re.MULTILINE
-    )
+    updated = replace_once(r"^pkgver=.*$", f"pkgver={version}", pkgbuild_text, "pkgver")
     if current_ver != version:
-        updated = re.sub(
-            r"^pkgrel=.*$", "pkgrel=1", updated, count=1, flags=re.MULTILINE
+        updated = replace_once(r"^pkgrel=.*$", "pkgrel=1", updated, "pkgrel")
+    if sha_aarch64 is None:
+        updated = replace_once(
+            r"^sha256sums=.*$",
+            f"sha256sums=('{sha_x86_64}')",
+            updated,
+            "sha256sums",
         )
-    updated = re.sub(
-        r"^sha256sums_x86_64=.*$",
-        f"sha256sums_x86_64=('{sha_x86_64}')",
-        updated,
-        count=1,
-        flags=re.MULTILINE,
-    )
-    updated = re.sub(
-        r"^sha256sums_aarch64=.*$",
-        f"sha256sums_aarch64=('{sha_aarch64}')",
-        updated,
-        count=1,
-        flags=re.MULTILINE,
-    )
+    else:
+        updated = replace_once(
+            r"^sha256sums_x86_64=.*$",
+            f"sha256sums_x86_64=('{sha_x86_64}')",
+            updated,
+            "sha256sums_x86_64",
+        )
+        updated = replace_once(
+            r"^sha256sums_aarch64=.*$",
+            f"sha256sums_aarch64=('{sha_aarch64}')",
+            updated,
+            "sha256sums_aarch64",
+        )
     return updated
 
 
@@ -134,9 +150,24 @@ def gh_json(endpoint: str) -> dict:
     return json.loads(raw)
 
 
-def fetch_checksums(spec: PackageSpec, tag: str, version: str) -> tuple[str, str]:
+def required_checksum_assets(spec: PackageSpec, version: str) -> list[str]:
+    if spec.checksum_mode == "sha256sums":
+        return ["SHA256SUMS"]
+    if spec.checksum_mode == "per_asset_sha256":
+        assets = [f"{spec.x86_64_asset.format(version=version)}.sha256"]
+        if spec.aarch64_asset is not None:
+            assets.append(f"{spec.aarch64_asset.format(version=version)}.sha256")
+        return assets
+    raise ValueError(f"Unknown checksum mode: {spec.checksum_mode}")
+
+
+def fetch_checksums(spec: PackageSpec, tag: str, version: str) -> tuple[str, str | None]:
     x86_asset = spec.x86_64_asset.format(version=version)
-    arm_asset = spec.aarch64_asset.format(version=version)
+    arm_asset = (
+        spec.aarch64_asset.format(version=version)
+        if spec.aarch64_asset is not None
+        else None
+    )
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = pathlib.Path(tmp)
         if spec.checksum_mode == "sha256sums":
@@ -156,15 +187,16 @@ def fetch_checksums(spec: PackageSpec, tag: str, version: str) -> tuple[str, str
                 ]
             )
             sums = parse_checksums((tmp_path / "SHA256SUMS").read_text(encoding="utf-8"))
-            if x86_asset not in sums or arm_asset not in sums:
-                raise KeyError(
-                    f"{spec.name} {tag}: missing {x86_asset} or {arm_asset} in SHA256SUMS"
-                )
-            return sums[x86_asset], sums[arm_asset]
+            if x86_asset not in sums:
+                raise KeyError(f"{spec.name} {tag}: missing {x86_asset} in SHA256SUMS")
+            if arm_asset is not None and arm_asset not in sums:
+                raise KeyError(f"{spec.name} {tag}: missing {arm_asset} in SHA256SUMS")
+            return sums[x86_asset], sums[arm_asset] if arm_asset is not None else None
 
         if spec.checksum_mode == "per_asset_sha256":
+            assets = [x86_asset] + ([arm_asset] if arm_asset is not None else [])
             digests = []
-            for asset in (x86_asset, arm_asset):
+            for asset in assets:
                 sha_name = f"{asset}.sha256"
                 subprocess.check_call(
                     [
@@ -184,7 +216,7 @@ def fetch_checksums(spec: PackageSpec, tag: str, version: str) -> tuple[str, str
                 digests.append(
                     parse_single_sha256((tmp_path / sha_name).read_text(encoding="utf-8"))
                 )
-            return digests[0], digests[1]
+            return digests[0], digests[1] if len(digests) > 1 else None
 
         raise ValueError(f"Unknown checksum mode: {spec.checksum_mode}")
 
@@ -207,6 +239,19 @@ def main(argv: list[str]) -> int:
             print(f"Skipping {spec.name}: non-semver tag {tag!r}", file=sys.stderr)
             continue
         version = tag.lstrip("v")
+
+        release_assets = {asset["name"] for asset in release.get("assets", [])}
+        missing_assets = [
+            name
+            for name in required_checksum_assets(spec, version)
+            if name not in release_assets
+        ]
+        if missing_assets:
+            print(
+                f"Skipping {spec.name} ({tag}): missing release assets {', '.join(missing_assets)}",
+                file=sys.stderr,
+            )
+            continue
 
         sha_x86, sha_arm = fetch_checksums(spec, tag, version)
         original = pkgbuild_path.read_text(encoding="utf-8")
