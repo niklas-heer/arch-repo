@@ -43,6 +43,12 @@ PACKAGES: list[PackageSpec] = [
         aarch64_asset="latchrun-v{version}-aarch64-unknown-linux-gnu.tar.gz",
     ),
     PackageSpec(
+        name="morrow",
+        repo="morrow-lang/morrow",
+        x86_64_asset="morrow-{version}-x86_64-unknown-linux-gnu.tar.gz",
+        aarch64_asset="morrow-{version}-aarch64-unknown-linux-gnu.tar.gz",
+    ),
+    PackageSpec(
         name="quirl",
         repo="niklas-heer/quirl",
         x86_64_asset="quirl-v{version}-x86_64-unknown-linux-gnu.tar",

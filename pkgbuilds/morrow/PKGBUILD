@@ -1,0 +1,37 @@
+# Maintainer: Niklas Heer <me@nheer.io>
+pkgname=morrow
+pkgver=0.6.0
+pkgrel=1
+pkgdesc='Tiny, statically typed, deterministic, sandboxed embeddable language'
+arch=('x86_64' 'aarch64')
+url='https://github.com/morrow-lang/morrow'
+license=('MIT')
+depends=('glibc' 'libgcc')
+conflicts=('morrow-bin')
+options=('!strip' '!debug' 'staticlibs')
+
+source_x86_64=("${url}/releases/download/v${pkgver}/morrow-${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
+source_aarch64=("${url}/releases/download/v${pkgver}/morrow-${pkgver}-aarch64-unknown-linux-gnu.tar.gz")
+sha256sums_x86_64=('43c15147f04f3aa9efd17098b70ce43bb152d3fba887d3eb0160a2cd9a3dd816')
+sha256sums_aarch64=('2447cc6a1fd20c20b70daf341ca9e17de02ff8c1bc5ec10ea97dcdaf32c76809')
+
+check() {
+  local dir="${srcdir}/morrow-${pkgver}-${CARCH}-unknown-linux-gnu"
+  "${dir}/bin/morrow" --version | grep -qx "morrow ${pkgver}"
+  "${dir}/bin/morrow" run -e '1 + 2' | grep -qx '3'
+  test -f "${dir}/include/morrow.h"
+  test -f "${dir}/std/math.mr"
+}
+
+package() {
+  local dir="${srcdir}/morrow-${pkgver}-${CARCH}-unknown-linux-gnu"
+  install -Dm755 "${dir}/bin/morrow" "${pkgdir}/usr/bin/morrow"
+  install -Dm644 "${dir}/include/morrow.h" "${pkgdir}/usr/include/morrow.h"
+  install -Dm644 "${dir}/include/morrow.hpp" "${pkgdir}/usr/include/morrow.hpp"
+  install -Dm755 "${dir}/lib/libmorrow_ffi.so" "${pkgdir}/usr/lib/libmorrow_ffi.so"
+  install -Dm644 "${dir}/lib/libmorrow_ffi.a" "${pkgdir}/usr/lib/libmorrow_ffi.a"
+  install -d "${pkgdir}/usr/share/${pkgname}/std"
+  install -Dm644 "${dir}/std/"*.mr "${pkgdir}/usr/share/${pkgname}/std/"
+  install -Dm644 "${dir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "${dir}/README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}

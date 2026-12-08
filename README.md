@@ -112,6 +112,7 @@ If you prefer to configure `[nheer]` yourself instead of running the script:
 | --- | --- | --- |
 | `kipferl` | Turns Python command-line apps into standalone binaries. | [niklas-heer/kipferl](https://github.com/niklas-heer/kipferl) |
 | `latchrun` | Runs local command sessions with scoped credential access. | [niklas-heer/latchrun](https://github.com/niklas-heer/latchrun) |
+| `morrow` | Embeddable, statically typed, deterministic sandboxed language CLI, LSP, and C/C++ FFI library. | [morrow-lang/morrow](https://github.com/morrow-lang/morrow) |
 | `quirl` | A shell with typed data pipelines and a Lua extension SDK. | [niklas-heer/quirl](https://github.com/niklas-heer/quirl) |
 | `repot` | Organizes and updates Git repositories across your machine. | [niklas-heer/repot](https://github.com/niklas-heer/repot) |
 | `sceno` | Creates architecture diagrams and slide decks from KDL text files. | [niklas-heer/sceno](https://github.com/niklas-heer/sceno) |
@@ -147,7 +148,7 @@ With `SigLevel = Required DatabaseRequired`, `pacman` refuses any package or pac
 
 **How packages are built.** GitHub Actions builds every package in a clean `archlinux:base-devel` container from the recipes in [`pkgbuilds/`](pkgbuilds/). Each `PKGBUILD` pins the SHA-256 hash of its downloaded files, so `makepkg` stops if a download does not match. The workflow signs the packages and databases, smoke-tests installation with `pacman`, and publishes the files to the [`x86_64` release](https://github.com/niklas-heer/arch-repo/releases/tag/x86_64).
 
-**What the signatures do not cover.** A signature proves a package came from this repository's build. It does not guarantee the software inside has no bugs. I write and release the nine tools in the first table myself. Ardia comes from the Ardia project, and I repack its official Linux archive without auditing its source.
+**What the signatures do not cover.** A signature proves a package came from this repository's build. It does not guarantee the software inside has no bugs. I write and release the ten tools in the first table myself. Ardia comes from the Ardia project, and I repack its official Linux archive without auditing its source.
 
 **Verify your setup.** Run these commands to inspect the trusted key, list available packages, and confirm signature validation on an installed package:
 

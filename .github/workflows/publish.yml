@@ -67,7 +67,7 @@ jobs:
           SIGNED: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '1' || '0' }}
         run: |
           unset GNUPGHOME
-          pkgs=(kipferl latchrun quirl repot sceno sideporch tdx vrdx zdeck)
+          pkgs=(kipferl latchrun morrow quirl repot sceno sideporch tdx vrdx zdeck)
           if [[ "$SIGNED" == "1" ]]; then
             pacman-key --init
             pacman-key --add public-key.asc
@@ -85,6 +85,8 @@ jobs:
 
           kipferl --version
           latchrun --version
+          morrow --version
+          morrow run -e '1 + 2' | grep -qx '3'
           quirl --version
           repot --version
           sceno version
