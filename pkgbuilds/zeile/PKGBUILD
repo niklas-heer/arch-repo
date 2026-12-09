@@ -1,0 +1,36 @@
+# Maintainer: Niklas Heer <me@nheer.io>
+pkgname=zeile
+pkgver=0.4.0
+pkgrel=1
+pkgdesc='GPU-rendered modal code editor in Rust powered by Rune and Morrow'
+arch=('x86_64')
+url='https://github.com/niklas-heer/zeile'
+license=('MIT')
+depends=('glibc')
+optdepends=(
+  'vulkan-icd-loader: hardware-accelerated GPU rendering'
+  'wayland: Wayland desktop windowing'
+  'libxkbcommon: keyboard layout handling'
+  'fontconfig: system font discovery'
+  'repot: multi-project switcher'
+  'git: inline git status and plugin installation'
+)
+conflicts=('zeile-bin')
+options=('!strip' '!debug')
+
+source=("${url}/releases/download/v${pkgver}/zeile-v${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('61fe8aa080217dbd28766781f061f772d9988f00741f6f7b52c35c36cad50d31')
+
+check() {
+  local dir="${srcdir}/zeile-v${pkgver}-x86_64-unknown-linux-gnu"
+  "${dir}/zeile" --version | grep -qx "zeile ${pkgver}"
+  "${dir}/zeile" doctor --json | grep -q '"ok": true'
+  "${dir}/zeile" theme list --json | grep -q '"zeile-dark"'
+}
+
+package() {
+  local dir="${srcdir}/zeile-v${pkgver}-x86_64-unknown-linux-gnu"
+  install -Dm755 "${dir}/zeile" "${pkgdir}/usr/bin/zeile"
+  install -Dm644 "${dir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "${dir}/README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}

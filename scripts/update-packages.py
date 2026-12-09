@@ -90,6 +90,12 @@ PACKAGES: list[PackageSpec] = [
         x86_64_asset="zdeck-v{version}-x86_64-unknown-linux-gnu.tar.gz",
         aarch64_asset="zdeck-v{version}-aarch64-unknown-linux-gnu.tar.gz",
     ),
+    PackageSpec(
+        name="zeile",
+        repo="niklas-heer/zeile",
+        x86_64_asset="zeile-v{version}-x86_64-unknown-linux-gnu.tar.gz",
+        aarch64_asset=None,
+    ),
 ]
 
 
