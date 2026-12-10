@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=zeile
-pkgver=0.5.0
+pkgver=0.5.1
 pkgrel=1
 pkgdesc='GPU-rendered modal code editor in Rust powered by Rune and Morrow'
 arch=('x86_64')
@@ -19,7 +19,7 @@ conflicts=('zeile-bin')
 options=('!strip' '!debug')
 
 source=("${url}/releases/download/v${pkgver}/zeile-v${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
-sha256sums=('aa4cc58e399b6a6ff3ad5bb2a885b69ff2102db2169b96d6e56d151a181909b1')
+sha256sums=('52575255a59204e05e1a84c5232ed7c355a8e57db5e378808f6304ae81c76613')
 
 check() {
   local dir="${srcdir}/zeile-v${pkgver}-x86_64-unknown-linux-gnu"
@@ -31,6 +31,8 @@ check() {
 package() {
   local dir="${srcdir}/zeile-v${pkgver}-x86_64-unknown-linux-gnu"
   install -Dm755 "${dir}/zeile" "${pkgdir}/usr/bin/zeile"
+  install -Dm644 "${dir}/zeile.desktop" "${pkgdir}/usr/share/applications/zeile.desktop"
+  install -Dm644 "${dir}/zeile.png" "${pkgdir}/usr/share/icons/hicolor/512x512/apps/zeile.png"
   install -Dm644 "${dir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
   install -Dm644 "${dir}/README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
 }
