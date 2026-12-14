@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=ardia-bin
-pkgver=0.2.50
+pkgver=0.2.51
 pkgrel=1
 pkgdesc="A Chromium-based browser with Arc's sidebar and Dia's polish"
 arch=('x86_64')
@@ -8,8 +8,8 @@ url="https://ardia.dev"
 license=('GPL-3.0-only')
 depends=(
   'alsa-lib' 'at-spi2-core' 'cairo' 'dbus' 'expat' 'glib2' 'glibc' 'gtk3' 'hicolor-icon-theme' 'libcups'
-  'libgcc' 'libx11' 'libxcb' 'libxcomposite' 'libxdamage' 'libxext' 'libxfixes' 'libxkbcommon' 'libxrandr'
-  'mesa' 'nspr' 'nss' 'pango' 'polkit' 'systemd-libs' 'ttf-liberation' 'xdg-utils'
+  'libgcc' 'libx11' 'libxcb' 'libxcomposite' 'libxdamage' 'libxext' 'libxfixes' 'libxkbcommon' 'libxkbcommon-x11'
+  'libxrandr' 'mesa' 'nspr' 'nss' 'pango' 'polkit' 'systemd-libs' 'ttf-liberation' 'xdg-utils'
 )
 optdepends=(
   'libsecret: encrypt saved passwords with the Secret Service keyring'
@@ -20,7 +20,7 @@ provides=('ardia')
 conflicts=('ardia')
 options=('!strip' '!debug')
 source=("$pkgname-$pkgver.tar.xz::https://github.com/ardia-browser/ardia/releases/download/v${pkgver/nightly/-nightly}/Ardia-${pkgver/nightly/-nightly}-linux-x64.tar.xz")
-sha256sums=('e44244d15dbcb0beba9e4b56c7612964c7abb131c8bfc85cdbe624250ba2f283')
+sha256sums=('fa6aefa51ff6bab3ed9955c96435d95367622e8c0c9746675f9e15fbf7658a48')
 
 package() {
   "$srcdir/ardia/install.sh" --prefix /usr --destdir "$pkgdir"
