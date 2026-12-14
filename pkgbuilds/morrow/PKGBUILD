@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=morrow
-pkgver=1.3.0
+pkgver=1.4.1
 pkgrel=1
 pkgdesc='Tiny, statically typed, deterministic, sandboxed embeddable language'
 arch=('x86_64' 'aarch64')
@@ -12,8 +12,8 @@ options=('!strip' '!debug' 'staticlibs')
 
 source_x86_64=("${url}/releases/download/v${pkgver}/morrow-${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
 source_aarch64=("${url}/releases/download/v${pkgver}/morrow-${pkgver}-aarch64-unknown-linux-gnu.tar.gz")
-sha256sums_x86_64=('61f8a1c1f2df5804a0eadf15f32c736d69e2de698eab1b5851989cf3efd127a5')
-sha256sums_aarch64=('a4ecd2eceb9a810fdf4786c322bd5430f8bee3108b1c0c2fd8a7786431855815')
+sha256sums_x86_64=('01871ba8ba79e22cef07aeac2d18ec4cc94a53646f533e9ca1cd0826d6b4a96b')
+sha256sums_aarch64=('a64975d160877f9a7f893322cb70482bacd5399c31354a14b84d7419a4e00636')
 
 check() {
   local dir="${srcdir}/morrow-${pkgver}-${CARCH}-unknown-linux-gnu"
