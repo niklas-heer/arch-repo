@@ -1,7 +1,7 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=ardia-bin
 pkgver=0.2.51
-pkgrel=1
+pkgrel=2
 pkgdesc="A Chromium-based browser with Arc's sidebar and Dia's polish"
 arch=('x86_64')
 url="https://ardia.dev"
@@ -24,5 +24,12 @@ sha256sums=('fa6aefa51ff6bab3ed9955c96435d95367622e8c0c9746675f9e15fbf7658a48')
 
 package() {
   "$srcdir/ardia/install.sh" --prefix /usr --destdir "$pkgdir"
+  # The Command Line plugin refuses to link ardia if another ardia is on PATH.
+  mv "$pkgdir/usr/bin/ardia" "$pkgdir/usr/bin/ardia-browser"
+  local entry
+  for entry in "$pkgdir"/usr/share/applications/ardia*.desktop; do
+    sed -i 's|^Exec=/usr/bin/ardia |Exec=/usr/bin/ardia-browser |' "$entry"
+    grep -q '^Exec=/usr/bin/ardia-browser ' "$entry" || return 1
+  done
   [ ! -f "$pkgdir/usr/lib/ardia/chrome-sandbox" ] || chmod 4755 "$pkgdir/usr/lib/ardia/chrome-sandbox"
 }

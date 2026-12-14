@@ -127,7 +127,7 @@ If you prefer to configure `[nheer]` yourself instead of running the script:
 
 | Package | What it does | Upstream |
 | --- | --- | --- |
-| `ardia-bin` | Repacks the official Linux release of Ardia, a Chromium-based browser with Arc's sidebar and Dia's polish. Installs the `ardia` command. | [ardia.dev](https://ardia.dev), [ardia-browser/ardia](https://github.com/ardia-browser/ardia) |
+| `ardia-bin` | Run `ardia-browser` to open Ardia. Enable the Command Line plugin in Ardia’s settings to install the `ardia` command. | [ardia.dev](https://ardia.dev), [ardia-browser/ardia](https://github.com/ardia-browser/ardia) |
 
 ## Updates
 
