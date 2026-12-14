@@ -119,7 +119,7 @@ If you prefer to configure `[nheer]` yourself instead of running the script:
 | `sideporch` | Runs self-hosted team chat from a single static binary. | [niklas-heer/sideporch](https://github.com/niklas-heer/sideporch) |
 | `tdx` | Manages Markdown to-do lists from the terminal. | [niklas-heer/tdx](https://github.com/niklas-heer/tdx) |
 | `vrdx` | Records engineering decisions in Markdown. | [niklas-heer/vrdx](https://github.com/niklas-heer/vrdx) |
-| `zdeck` | Wraps a persistent Zsh PTY in a Ratatui inline IDE interface. | [niklas-heer/zdeck](https://github.com/niklas-heer/zdeck) |
+| `zdeck` | Adds completions, task discovery and searchable output to Bash and Zsh. | [niklas-heer/zdeck](https://github.com/niklas-heer/zdeck) |
 | `zeile` | GPU-rendered modal code editor in Rust powered by Rune and Morrow. | [niklas-heer/zeile](https://github.com/niklas-heer/zeile) |
 
 ### Third-party packages
