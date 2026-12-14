@@ -67,7 +67,7 @@ jobs:
           SIGNED: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '1' || '0' }}
         run: |
           unset GNUPGHOME
-          pkgs=(kipferl latchrun morrow quirl repot sceno sideporch tdx vrdx zdeck zeile)
+          pkgs=(kipferl latchrun morrow quirl repot sceno sideporch tdx vrdx yearwood zdeck zeile)
           if [[ "$SIGNED" == "1" ]]; then
             pacman-key --init
             pacman-key --add public-key.asc
@@ -93,6 +93,7 @@ jobs:
           sideporch --version
           tdx --version
           vrdx --version
+          yearwood --version
           zdeck --version
           zeile --version
           zeile doctor --json | grep -q '"ok": true'

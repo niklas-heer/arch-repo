@@ -85,6 +85,11 @@ PACKAGES: list[PackageSpec] = [
         aarch64_asset="vrdx-v{version}-aarch64-unknown-linux-gnu.tar.gz",
     ),
     PackageSpec(
+        name="yearwood",
+        repo="niklas-heer/yearwood",
+        x86_64_asset="yearwood-v{version}-x86_64-unknown-linux-gnu.tar.gz",
+    ),
+    PackageSpec(
         name="zdeck",
         repo="niklas-heer/zdeck",
         x86_64_asset="zdeck-v{version}-x86_64-unknown-linux-gnu.tar.gz",

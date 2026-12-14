@@ -1,0 +1,33 @@
+# Maintainer: Niklas Heer <me@nheer.io>
+pkgname=yearwood
+pkgver=0.2.0
+pkgrel=1
+pkgdesc='Embedded database with writable branches and replayable history'
+arch=('x86_64')
+url='https://github.com/niklas-heer/yearwood'
+license=('MIT')
+depends=('glibc' 'libgcc')
+optdepends=('uv: S3 backup and restore')
+options=('!strip' '!debug')
+
+source=("${url}/releases/download/v${pkgver}/yearwood-v${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('3a5f343693da1b8a3e397eef6c13789854255561b9107844cdc7fd53a328e1fd')
+
+check() {
+  local dir="${srcdir}/yearwood-v${pkgver}-x86_64-unknown-linux-gnu"
+  local work
+  work=$(mktemp -d "${srcdir}/check.XXXXXXXX")
+  "${dir}/yearwood" --version | grep -qx "yearwood ${pkgver}"
+  "${dir}/yearwood" pricing "${work}/shop.db" "${work}/refunds.html"
+  test -s "${work}/refunds.html"
+  "${dir}/yearwood" verify "${work}/shop.db"
+}
+
+package() {
+  local dir="${srcdir}/yearwood-v${pkgver}-x86_64-unknown-linux-gnu"
+  install -Dm755 "${dir}/yearwood" "${pkgdir}/usr/bin/yearwood"
+  install -Dm644 "${dir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}/dependencies" "${dir}"/licenses/*.txt
+  install -Dm644 "${dir}/README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+  install -Dm644 -t "${pkgdir}/usr/share/doc/${pkgname}/docs" "${dir}"/docs/*.md
+}
