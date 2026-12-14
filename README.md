@@ -121,7 +121,7 @@ If you prefer to configure `[nheer]` yourself instead of running the script:
 | `vrdx` | Records engineering decisions in Markdown. | [niklas-heer/vrdx](https://github.com/niklas-heer/vrdx) |
 | `yearwood` | Replays decisions on writable database branches. | [niklas-heer/yearwood](https://github.com/niklas-heer/yearwood) |
 | `zdeck` | Adds completions, task discovery and searchable output to Bash and Zsh. | [niklas-heer/zdeck](https://github.com/niklas-heer/zdeck) |
-| `zeile` | GPU-rendered modal code editor in Rust powered by Rune and Morrow. | [niklas-heer/zeile](https://github.com/niklas-heer/zeile) |
+| `zeile` | Native editor with Agent Studio and offline examples in `/usr/share/zeile`. An hourly job checks GitHub releases and dispatches the signed repository build. | [niklas-heer/zeile](https://github.com/niklas-heer/zeile) |
 
 ### Third-party packages
 

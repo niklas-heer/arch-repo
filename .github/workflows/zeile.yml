@@ -1,0 +1,40 @@
+name: Sync Zeile releases
+on:
+  schedule:
+    - cron: '18 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: zeile-sync
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Verify the upstream checksum and publish via the signed repository build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/update-packages.py zeile
+          pkg=pkgbuilds/zeile/PKGBUILD
+          version=$(sed -n 's/^pkgver=//p' "$pkg")
+          if ! git diff --quiet -- "$pkg"; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "chore(zeile): publish $version" -- "$pkg"
+            git push origin HEAD:main
+          else
+            # Recover a missed dispatch or a failed build without publishing twice.
+            rel=$(sed -n 's/^pkgrel=//p' "$pkg")
+            gh release view x86_64 --json assets --jq '.assets[].name' > "$RUNNER_TEMP/assets"
+            if grep -Fxq "zeile-$version-$rel-x86_64.pkg.tar.zst.sig" "$RUNNER_TEMP/assets"; then
+              exit 0
+            fi
+          fi
+          gh workflow run publish.yml --ref main

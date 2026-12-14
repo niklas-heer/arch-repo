@@ -104,6 +104,9 @@ jobs:
           yearwood --version
           zdeck --version
           zeile --version
+          test -s /usr/share/zeile/plugins/editor.mr
+          test -s /usr/share/zeile/docs/programming.md
+          (cd "$(mktemp -d)" && zeile plugin catalog --json | python -c 'import json, sys; assert json.load(sys.stdin)["count"] >= 12')
           zeile doctor --json | grep -q '"ok": true'
 
           test -f /usr/share/bash-completion/completions/repot

@@ -250,6 +250,9 @@ def main(argv: list[str]) -> int:
     updated_packages: list[tuple[str, str]] = []
 
     for spec in PACKAGES:
+        # Zeile publishes independently of the batch PR.
+        if spec.name == "zeile" and selected is None:
+            continue
         if selected and spec.name not in selected:
             continue
         pkgbuild_path = repo_root / "pkgbuilds" / spec.name / "PKGBUILD"
@@ -278,6 +281,16 @@ def main(argv: list[str]) -> int:
 
         sha_x86, sha_arm = fetch_checksums(spec, tag, version)
         original = pkgbuild_path.read_text(encoding="utf-8")
+        if spec.name == "zeile":
+            asset = spec.x86_64_asset.format(version=version)
+            digest = next((a.get("digest") for a in release["assets"] if a["name"] == asset), None)
+            if digest != f"sha256:{sha_x86}":
+                raise ValueError(f"{asset} digest differs from SHA256SUMS")
+            old = re.search(r"^pkgver=([0-9.]+)$", original, re.MULTILINE).group(1)
+            if tuple(map(int, version.split("."))) < tuple(map(int, old.split("."))):
+                raise ValueError("Refusing to downgrade Zeile")
+            if version == old and f"sha256sums=('{sha_x86}')" not in original:
+                raise ValueError("Zeile archive changed without a version bump")
         updated = update_pkgbuild_text(original, version, sha_x86, sha_arm)
         if updated != original:
             pkgbuild_path.write_text(updated, encoding="utf-8")
