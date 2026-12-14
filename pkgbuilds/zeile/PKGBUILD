@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=zeile
-pkgver=1.5.0
+pkgver=1.6.0
 pkgrel=1
 pkgdesc='GPU-rendered modal code editor in Rust powered by Rune and Morrow'
 arch=('x86_64')
@@ -19,7 +19,7 @@ conflicts=('zeile-bin')
 options=('!strip' '!debug')
 
 source=("${url}/releases/download/v${pkgver}/zeile-v${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
-sha256sums=('f372df7f0813449c6f02b0f47df83b28b691e13c598c17657431a6a29ef555af')
+sha256sums=('0de145fb70cfd6d9080b5eb96149b0de11c9820c2977122068d065e9e0712e50')
 
 check() {
   local dir="${srcdir}/zeile-v${pkgver}-x86_64-unknown-linux-gnu"
