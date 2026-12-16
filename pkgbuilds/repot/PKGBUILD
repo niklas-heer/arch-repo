@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=repot
-pkgver=0.4.1
+pkgver=0.4.4
 pkgrel=1
 pkgdesc='Keep every Git repository on a machine organised, current and portable'
 arch=('x86_64' 'aarch64')
@@ -16,8 +16,8 @@ options=('!strip' '!debug')
 
 source_x86_64=("${url}/releases/download/v${pkgver}/repot-${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
 source_aarch64=("${url}/releases/download/v${pkgver}/repot-${pkgver}-aarch64-unknown-linux-gnu.tar.gz")
-sha256sums_x86_64=('30778819690759c444c7c64edfd8712fd3d10ccf06f573ce5c22571245856835')
-sha256sums_aarch64=('04e1ee594c25e0a72874ea1530b77d3cb4bdaf294e6c2be113450044ce003157')
+sha256sums_x86_64=('767e8f628243a78b55eb50e02f3e394f9cc6d71a3334eda345882f603d806cc9')
+sha256sums_aarch64=('1e67635910841e937ef254f3c066b2d5f9634b9ae68e95253280ac7a5b2bf7c1')
 
 check() {
   "${srcdir}/repot" --version | grep -qx "repot ${pkgver}"
