@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packages by Niklas Heer · Homebrew, Arch Linux and Omarchy</title>
+  <meta name="description" content="Find a Homebrew formula, Mac app or signed Arch Linux package. Check supported systems and copy the install command.">
+  <link rel="canonical" href="https://packages.nheer.io/">
+  <meta property="og:title" content="Packages by Niklas Heer">
+  <meta property="og:description" content="Find the right build and install command for your Mac or Linux machine.">
+  <meta property="og:url" content="https://packages.nheer.io/">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/box.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://nheer.io/?v=1"><img src="/box.svg" width="38" height="38" alt="">Niklas Heer</a>
+    <nav aria-label="Repositories">
+      <a data-event="brew" href="https://github.com/niklas-heer/homebrew-tap">Homebrew tap ↗</a>
+      <a data-event="github" href="https://github.com/niklas-heer/arch-repo">Arch repo ↗</a>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Packages<span>.</span></h1>
+        <p>Find an app or command-line tool. Pick your system and copy the install command.</p>
+      </div>
+      <img src="/parcels.svg" width="300" height="145" alt="">
+    </div>
+    <noscript>Turn on JavaScript to search, or follow the repository links above for installation instructions.</noscript>
+    <section id="demo" aria-label="Package explorer" hidden>
+      <div class="toolbar">
+        <label><span class="sr">Search packages</span>
+          <input type="search" id="query" placeholder="Search by name or task" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
+        </label>
+        <div id="filters" role="group" aria-label="Filter by package type">
+          <button data-filter="all">All</button>
+          <button data-filter="brew">Formulae</button>
+          <button data-filter="cask">Mac casks</button>
+          <button data-filter="arch">Arch Linux</button>
+          <button data-filter="omarchy">Omarchy</button>
+        </div>
+      </div>
+      <div class="columns">
+        <div id="index">
+          <div class="heading"><h2 id="count" aria-live="polite"></h2><span>Available via</span></div>
+          <div id="rows"></div>
+          <div id="empty" hidden><p>No matching packages.</p><button id="reset">Clear search and filters</button></div>
+        </div>
+        <div id="dock">
+          <section id="label" aria-labelledby="name">
+            <div class="ticket">
+              <div class="heading"><span id="kind"></span><a id="direct">Permalink ↗</a></div>
+              <h2 id="name"></h2>
+              <p id="description"></p>
+              <div id="formats" role="group" aria-label="Installation method"></div>
+              <div id="platforms"></div>
+              <p id="note" hidden></p>
+            </div>
+            <div class="stub">
+              <p id="setup"></p>
+              <div class="terminal">
+                <code id="command"></code>
+                <button id="copy">Copy</button>
+              </div>
+              <div class="sr" id="status" role="status"></div>
+              <div class="heading"><span id="version"></span><a id="recipe"></a></div>
+              <div class="barcode"></div>
+              <span id="checked"></span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a href="https://nheer.io/?v=1">More projects ↗</a>
+    <p>I count daily totals for views, searches, filter changes, package selections, command copies and repository clicks. Search text and package names stay out of the counts.</p>
+  </footer>
+</body>
+</html>

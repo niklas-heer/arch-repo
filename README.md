@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://packages.nheer.io/#arch">Package explorer</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#packages">Packages</a> ·
   <a href="#updates">Updates</a> ·

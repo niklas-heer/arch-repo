@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 145" stroke="#142b2b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+ <g id="parcel">
+  <path d="m0 30 55-28 55 28-55 28Z" fill="#ffe797"/>
+  <path d="m0 30 55 28v57L0 87Z" fill="#ffbb4b"/>
+  <path d="m55 58 55-28v57l-55 28Z" fill="#e77139"/>
+  <path d="m20 20 55 28v22l14-7V41L34 13Z" fill="#fffdf4"/>
+  <path d="m8 59 34 17v22L8 81Z" fill="#fffdf4"/>
+  <path d="m14 69 14 7m-14-1 22 11m59-7 9-5"/>
+ </g>
+</defs>
+<path d="m39 107 67-35 132 19 39 15-75 38-126-15Z" fill="#142b2b" stroke="none"/>
+<use href="#parcel" transform="translate(259 13) scale(-.97 .97)"/>
+<use href="#parcel" transform="translate(49 35) scale(.86)"/>
+<use href="#parcel" transform="translate(120 71) scale(.62)"/>
+<path d="m40 52-17-4m40-10L45 22m41 4L82 7m182 22 10-10m-3 28 19-2" fill="none" stroke-width="4"/>
+</svg>
