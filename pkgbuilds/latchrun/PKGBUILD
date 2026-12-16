@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=latchrun
-pkgver=0.4.1
+pkgver=0.4.3
 pkgrel=1
 pkgdesc='Local command sessions with scoped credential access'
 arch=('x86_64' 'aarch64')
@@ -13,8 +13,8 @@ options=('!strip' '!debug')
 
 source_x86_64=("${url}/releases/download/v${pkgver}/latchrun-v${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
 source_aarch64=("${url}/releases/download/v${pkgver}/latchrun-v${pkgver}-aarch64-unknown-linux-gnu.tar.gz")
-sha256sums_x86_64=('4916f55874a36ea533610269fec6bfcd13fb903e9b4316123dbfb077f4cc5c5f')
-sha256sums_aarch64=('5dbe30750a3770c10b0b59b227cdd34bb8a7b62473f13567fa073ac63f498a05')
+sha256sums_x86_64=('6e9e8f5643aa7937a29c9d827207262f0582255a4e2eab8e46f76b034998085b')
+sha256sums_aarch64=('ad2cb5f990ef083d6a699a665201103de3446d896d2ce27d82c380af66839e9f')
 
 check() {
   "${srcdir}/latchrun" --version | grep -qx "latchrun ${pkgver}"
