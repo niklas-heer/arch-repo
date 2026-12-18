@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=zdeck
-pkgver=1.1.1
+pkgver=1.2.0
 pkgrel=1
 pkgdesc='Interactive prompt with completions, task discovery and searchable output for Bash and Zsh'
 arch=('x86_64' 'aarch64')
@@ -20,8 +20,8 @@ options=('!strip' '!debug')
 
 source_x86_64=("${url}/releases/download/v${pkgver}/zdeck-v${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
 source_aarch64=("${url}/releases/download/v${pkgver}/zdeck-v${pkgver}-aarch64-unknown-linux-gnu.tar.gz")
-sha256sums_x86_64=('bea95f72a7f520e7b969c56882533e5401be524e742a80fdff63e27749cb0971')
-sha256sums_aarch64=('9dbd80fb393780940d70c35fdf9db69bbc1851251358cae9b6fcfd538261b65d')
+sha256sums_x86_64=('fc416e01163dabd2030bbf6470f6ac7094db482edba28d522aed4f31e4e9df78')
+sha256sums_aarch64=('09b6480317f7d1983e2762ac373771e5b5c09493f72c2f4553867361e047b0e0')
 
 check() {
   local dir="${srcdir}/zdeck-v${pkgver}-${CARCH}-unknown-linux-gnu"
@@ -33,6 +33,16 @@ check() {
 package() {
   local dir="${srcdir}/zdeck-v${pkgver}-${CARCH}-unknown-linux-gnu"
   install -Dm755 "${dir}/zdeck" "${pkgdir}/usr/bin/zdeck"
+
+  # Shell completions
+  install -dm755 \
+    "${pkgdir}/usr/share/bash-completion/completions" \
+    "${pkgdir}/usr/share/zsh/site-functions" \
+    "${pkgdir}/usr/share/fish/vendor_completions.d"
+  "${dir}/zdeck" completions bash > "${pkgdir}/usr/share/bash-completion/completions/zdeck"
+  "${dir}/zdeck" completions zsh > "${pkgdir}/usr/share/zsh/site-functions/_zdeck"
+  "${dir}/zdeck" completions fish > "${pkgdir}/usr/share/fish/vendor_completions.d/zdeck.fish"
+
   install -Dm644 "${dir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
   install -Dm644 "${dir}/README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
 }
