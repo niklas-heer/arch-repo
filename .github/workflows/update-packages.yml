@@ -16,6 +16,7 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     permissions:
+      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -61,3 +62,6 @@ jobs:
             --head "$branch" \
             --title "chore(pkgs): update ${PKGS}" \
             --body "Updates PKGBUILDs for: ${PKGS} using verified upstream release checksums. Merge to build, GPG-sign, and publish the updated packages."
+          # GitHub starts no pull_request workflows for a PR opened with GITHUB_TOKEN, so the PR
+          # would show no checks. A workflow_dispatch run is allowed and reports on the same commit.
+          gh workflow run publish.yml --ref "$branch"
