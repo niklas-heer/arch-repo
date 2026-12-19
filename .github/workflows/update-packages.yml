@@ -45,9 +45,17 @@ jobs:
         run: |
           stamp=$(date -u +%Y%m%d-%H%M)
           branch="update/packages-${stamp}"
-          # Skip if an open automated update PR already has the exact same diff
-          open_prs=$(gh pr list --state open --search "head:update/packages-" --json number --jq length)
-          if [[ "$open_prs" -gt 0 ]]; then
+          # Skip if an automated update PR is already open. If an earlier dispatch failed and
+          # its head commit has no build check yet, start the check now instead.
+          open_pr=$(gh pr list --state open --search "head:update/packages-" \
+            --json headRefName,headRefOid --jq '.[0] // empty | "\(.headRefName) \(.headRefOid)"')
+          if [[ -n "$open_pr" ]]; then
+            read -r open_branch open_sha <<<"$open_pr"
+            runs=$(gh run list --workflow publish.yml --commit "$open_sha" --json databaseId --jq length)
+            if [[ "$runs" -eq 0 ]]; then
+              echo "Starting the missing build check for $open_branch."
+              gh workflow run publish.yml --ref "$open_branch"
+            fi
             echo "An automated package update PR is already open; skipping duplicate PR."
             exit 0
           fi

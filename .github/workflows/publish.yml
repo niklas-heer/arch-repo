@@ -55,7 +55,8 @@ jobs:
 
       - name: Build packages and repository database
         env:
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          # makepkg runs package code, so only signing runs on main get the passphrase.
+          GPG_PASSPHRASE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && secrets.GPG_PASSPHRASE || '' }}
           SIGN: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '1' || '0' }}
         run: |
           chmod +x scripts/build-repo.sh
