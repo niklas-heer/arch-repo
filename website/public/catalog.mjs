@@ -6,7 +6,6 @@ const all = "Apple silicon & Intel";
 const cpu = "ARM64 & x86-64";
 const desktop = "macOS 14+ · Apple silicon";
 export const packages = [
-  ["ardia-bin", "Browse the web with tabs in a sidebar.", ["arch", "omarchy"]],
   ["focal", "Review Markdown edits and leave notes for your agent.", app],
   ["keywink", "Launch commands with short key sequences.", app],
   ["kindred", "Build a family tree from Markdown notes.", ["brew"], "", "x86-64 (glibc 2.35+)"],

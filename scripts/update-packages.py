@@ -23,13 +23,6 @@ class PackageSpec:
 
 PACKAGES: list[PackageSpec] = [
     PackageSpec(
-        name="ardia-bin",
-        repo="ardia-browser/ardia",
-        x86_64_asset="Ardia-{version}-linux-x64.tar.xz",
-        aarch64_asset=None,
-        checksum_mode="per_asset_sha256",
-    ),
-    PackageSpec(
         name="kipferl",
         repo="niklas-heer/kipferl",
         x86_64_asset="kipferl-linux-x86_64",

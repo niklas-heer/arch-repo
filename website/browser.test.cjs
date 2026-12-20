@@ -67,12 +67,12 @@ async function accessibility(page) {
 async function desktop(browser) {
   const page = await open(browser, { viewport: { width: 1440, height: 900 } });
   assert.equal(await page.locator("link[rel=canonical]").getAttribute("href"), origin + "/");
-  assert.equal(await page.innerText("#count"), "18 PACKAGES");
+  assert.equal(await page.innerText("#count"), "17 PACKAGES");
   if (live) {
     const response = await page.request.get(origin + "/versions");
     assert.equal(response.status(), 200);
     const data = await response.json();
-    for (const [source, size] of [["arch", 13], ["brew", 13], ["cask", 5]]) {
+    for (const [source, size] of [["arch", 12], ["brew", 13], ["cask", 5]]) {
       assert.equal(Object.keys(data[source]?.versions ?? {}).length, size, source + " version refresh");
     }
   }
@@ -109,10 +109,10 @@ async function desktop(browser) {
       .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.tagName));
     assert.deepEqual(overflow, [], String(width));
   }
-  await page.goto(origin + "/#omarchy/ardia-bin");
-  await page.waitForSelector("#command:text('omarchy pkg add ardia-bin')");
+  await page.goto(origin + "/#omarchy/zeile");
+  await page.waitForSelector("#command:text('omarchy pkg add zeile')");
   await page.reload();
-  await page.waitForSelector("#command:text('omarchy pkg add ardia-bin')");
+  await page.waitForSelector("#command:text('omarchy pkg add zeile')");
   assert.deepEqual(await page.context().cookies(), []);
   await page.close();
 }
@@ -120,7 +120,7 @@ async function desktop(browser) {
 async function touch(browser) {
   const page = await open(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await page.tap("[data-filter=arch]");
-  assert.equal(await page.locator(".row:visible").count(), 13);
+  assert.equal(await page.locator(".row:visible").count(), 12);
   await page.tap(".row:has-text('repot')");
   assert.equal(await page.innerText("#command"), "sudo pacman -Syu nheer/repot");
   await page.tap("#formats button:text('Omarchy')");

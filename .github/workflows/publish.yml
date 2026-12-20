@@ -68,7 +68,7 @@ jobs:
           SIGNED: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '1' || '0' }}
         run: |
           unset GNUPGHOME
-          pkgs=(ardia-bin kipferl latchrun morrow quirl repot sceno sideporch tdx vrdx yearwood zdeck zeile)
+          pkgs=(kipferl latchrun morrow quirl repot sceno sideporch tdx vrdx yearwood zdeck zeile)
           if [[ "$SIGNED" == "1" ]]; then
             pacman-key --init
             pacman-key --add public-key.asc
@@ -83,15 +83,6 @@ jobs:
           else
             pacman -U --noconfirm dist/*.pkg.tar.zst
           fi
-
-          # Leave the ardia command to the browser's Command Line plugin.
-          test ! -e /usr/bin/ardia
-          test -x /usr/bin/ardia-browser
-          test -x /usr/lib/ardia/ardia-launch
-          grep -Fxq 'pacman' /usr/lib/ardia/package-manager
-          for entry in /usr/share/applications/ardia{,-import,-little,-settings}.desktop; do
-            grep -Fxq 'Exec=/usr/bin/ardia-browser %U' "$entry"
-          done
 
           kipferl --version
           latchrun --version

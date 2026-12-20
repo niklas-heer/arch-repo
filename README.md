@@ -20,7 +20,7 @@
 
 ---
 
-Add `[nheer]` once to install my command-line tools and the Ardia browser on Arch Linux and [Omarchy](https://omarchy.org) with `pacman`. Every package updates alongside the rest of your system.
+Add `[nheer]` once to install my tools on Arch Linux and [Omarchy](https://omarchy.org) with `pacman`. Every package updates alongside the rest of your system.
 
 - **Prebuilt binaries.** Download ready-made packages for `x86_64` (64-bit Intel and AMD). Nothing compiles on your machine.
 - **GPG-signed.** One Ed25519 key signs every package and the package database. `pacman` blocks anything that fails verification.
@@ -124,11 +124,9 @@ If you prefer to configure `[nheer]` yourself instead of running the script:
 | `zdeck` | Adds completions, task discovery and searchable output to Bash and Zsh. | [niklas-heer/zdeck](https://github.com/niklas-heer/zdeck) |
 | `zeile` | Native editor with Agent Studio and offline examples in `/usr/share/zeile`. An hourly job checks GitHub releases and dispatches the signed repository build. | [niklas-heer/zeile](https://github.com/niklas-heer/zeile) |
 
-### Third-party packages
+### Retired packages
 
-| Package | What it does | Upstream |
-| --- | --- | --- |
-| `ardia-bin` | Run `ardia-browser` to open Ardia. Enable the Command Line plugin in Ardia’s settings to install the `ardia` command. | [ardia.dev](https://ardia.dev), [ardia-browser/ardia](https://github.com/ardia-browser/ardia) |
+- **`ardia-bin`** moved to Ardia's own signed Stable and Nightly Arch repositories. See the [Ardia Linux install guide](https://ardia.dev/docs/linux#arch-linux) to switch.
 
 ## Updates
 
@@ -151,7 +149,7 @@ With `SigLevel = Required DatabaseRequired`, `pacman` refuses any package or pac
 
 **How packages are built.** GitHub Actions builds every package in a clean `archlinux:base-devel` container from the recipes in [`pkgbuilds/`](pkgbuilds/). Each `PKGBUILD` pins the SHA-256 hash of its downloaded files, so `makepkg` stops if a download does not match. The workflow signs the packages and databases, smoke-tests installation with `pacman`, and publishes the files to the [`x86_64` release](https://github.com/niklas-heer/arch-repo/releases/tag/x86_64).
 
-**What the signatures do not cover.** A signature proves a package came from this repository's build. It does not guarantee the software inside has no bugs. I write and release the twelve tools in the first table myself. Ardia comes from the Ardia project, and I repack its official Linux archive without auditing its source.
+**What the signatures do not cover.** A signature proves a package came from this repository's build. It does not guarantee the software inside has no bugs. I write and release all twelve packages in this repository myself.
 
 **Verify your setup.** Run these commands to inspect the trusted key, list available packages, and confirm signature validation on an installed package:
 
