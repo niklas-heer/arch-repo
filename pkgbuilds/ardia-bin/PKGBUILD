@@ -1,15 +1,16 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=ardia-bin
 pkgver=0.2.52
-pkgrel=1
+pkgrel=2
 pkgdesc="A Chromium-based browser with Arc's sidebar and Dia's polish"
 arch=('x86_64')
 url="https://ardia.dev"
 license=('GPL-3.0-only')
 depends=(
-  'alsa-lib' 'at-spi2-core' 'cairo' 'dbus' 'expat' 'glib2' 'glibc' 'gtk3' 'hicolor-icon-theme' 'libcups'
-  'libgcc' 'libx11' 'libxcb' 'libxcomposite' 'libxdamage' 'libxext' 'libxfixes' 'libxkbcommon' 'libxkbcommon-x11'
-  'libxrandr' 'mesa' 'nspr' 'nss' 'pango' 'polkit' 'systemd-libs' 'ttf-liberation' 'xdg-utils'
+  'alsa-lib' 'at-spi2-core' 'bubblewrap' 'cairo' 'curl' 'dbus' 'expat' 'fontconfig' 'freetype2' 'glib2' 'glibc' 'gtk3'
+  'hicolor-icon-theme' 'libcups' 'libgcc' 'libx11' 'libxcb' 'libxcomposite' 'libxdamage' 'libxext' 'libxfixes'
+  'libxkbcommon' 'libxkbcommon-x11' 'libxrandr' 'mesa' 'nspr' 'nss' 'openssl' 'openssl-3' 'pango' 'polkit' 'systemd-libs'
+  'ttf-liberation' 'vulkan-icd-loader' 'wayland' 'xdg-utils'
 )
 optdepends=(
   'libsecret: encrypt saved passwords with the Secret Service keyring'
@@ -32,4 +33,5 @@ package() {
     grep -q '^Exec=/usr/bin/ardia-browser ' "$entry" || return 1
   done
   [ ! -f "$pkgdir/usr/lib/ardia/chrome-sandbox" ] || chmod 4755 "$pkgdir/usr/lib/ardia/chrome-sandbox"
+  printf '%s\n' pacman > "$pkgdir/usr/lib/ardia/package-manager"
 }

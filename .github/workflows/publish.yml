@@ -88,6 +88,7 @@ jobs:
           test ! -e /usr/bin/ardia
           test -x /usr/bin/ardia-browser
           test -x /usr/lib/ardia/ardia-launch
+          grep -Fxq 'pacman' /usr/lib/ardia/package-manager
           for entry in /usr/share/applications/ardia{,-import,-little,-settings}.desktop; do
             grep -Fxq 'Exec=/usr/bin/ardia-browser %U' "$entry"
           done
