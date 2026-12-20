@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=sideporch
-pkgver=0.7.7
+pkgver=0.7.8
 pkgrel=1
 pkgdesc='Small, self-hosted team chat that ships as one static binary'
 arch=('x86_64' 'aarch64')
@@ -12,8 +12,8 @@ options=('!strip' '!debug')
 
 source_x86_64=("${url}/releases/download/v${pkgver}/sideporch-${pkgver}-x86_64-unknown-linux-musl.tar.gz")
 source_aarch64=("${url}/releases/download/v${pkgver}/sideporch-${pkgver}-aarch64-unknown-linux-musl.tar.gz")
-sha256sums_x86_64=('7fd7d691d1e6c1517938d69d3bc626552ce6a67f48eabdcc10055b1b3ba125a3')
-sha256sums_aarch64=('ce9f0cb211d89d59a0211317c0a67843063839611bd226a6549f3bdbcfb7b827')
+sha256sums_x86_64=('338d613dc1fe047faf6e20dcdcbc7dbaf91328f6313a76bfdf595e94f4f9360e')
+sha256sums_aarch64=('199bc45d7c53979d4359d0d688189ed5fddd79037d3335ef885ccce2cb28da62')
 
 check() {
   "${srcdir}/sideporch" --version | grep -qx "sideporch ${pkgver}"
