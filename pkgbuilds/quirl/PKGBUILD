@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=quirl
-pkgver=0.8.0
+pkgver=0.9.0
 pkgrel=1
 pkgdesc='A well-stirred shell with typed data pipelines and a Lua extension SDK'
 arch=('x86_64' 'aarch64')
@@ -16,8 +16,8 @@ options=('!strip' '!debug')
 
 source_x86_64=("${url}/releases/download/v${pkgver}/quirl-v${pkgver}-x86_64-unknown-linux-gnu.tar")
 source_aarch64=("${url}/releases/download/v${pkgver}/quirl-v${pkgver}-aarch64-unknown-linux-gnu.tar")
-sha256sums_x86_64=('bb7bb0a29e81c1d86cb17f5213a512ee5d6c23402d99f2d995c5bf65474b1557')
-sha256sums_aarch64=('7af1de9c9db16df5fb511688f4ef47e49ea8d6c92941add2e493e7c0a4145ab9')
+sha256sums_x86_64=('09b140df7e5523996a2c2cc250927240ca89b358dcba02802c220481a35e29b1')
+sha256sums_aarch64=('80dcf7e9b6b76505287c8305ee9010d895633e9a204d299412538d3e25cfe3aa')
 
 check() {
   "${srcdir}/bin/quirl" --version | grep -qx "quirl ${pkgver}"
