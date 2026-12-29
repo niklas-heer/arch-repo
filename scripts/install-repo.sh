@@ -14,7 +14,8 @@ main() {
   local github_repo="niklas-heer/arch-repo"
   local expected_fpr="29F568AE95EC90318408C9EAC6720BECE8A51E58"
   local key_url="https://raw.githubusercontent.com/${github_repo}/main/public-key.asc"
-  local server_url="https://github.com/${github_repo}/releases/download/\$arch"
+  local primary_server_url="https://arch.nheer.io/\$arch"
+  local fallback_server_url="https://github.com/${github_repo}/releases/download/\$arch"
   local pacman_conf="${PACMAN_CONF:-/etc/pacman.conf}"
 
   local tmp_key
@@ -56,16 +57,55 @@ main() {
   run_root bash -c 'chmod 644 /etc/pacman.d/gnupg/pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg 2>/dev/null || true'
 
   if grep -qE "^\[${repo_name}\]$" "$pacman_conf"; then
-    echo "==> [${repo_name}] is already configured in ${pacman_conf}"
+    if awk -v repo="$repo_name" -v primary="$primary_server_url" '
+      $0 == "[" repo "]" { in_sec = 1; next }
+      /^\[/ { in_sec = 0 }
+      in_sec && index($0, primary) > 0 { found = 1 }
+      END { exit found ? 0 : 1 }
+    ' "$pacman_conf"; then
+      echo "==> [${repo_name}] is already configured with ${primary_server_url} in ${pacman_conf}"
+    else
+      local backup
+      backup="${pacman_conf}.bak.$(date +%s)"
+      run_root cp "$pacman_conf" "$backup"
+      echo "==> Backed up ${pacman_conf} to ${backup}"
+      local updated_conf
+      updated_conf=$(mktemp)
+      awk -v repo="$repo_name" -v primary="$primary_server_url" '
+        in_sec && /^\[/ {
+          if (!inserted) {
+            print "Server = " primary
+            inserted = 1
+          }
+          in_sec = 0
+        }
+        $0 == "[" repo "]" { in_sec = 1 }
+        in_sec && !inserted && /^[[:space:]]*Server[[:space:]]*=/ {
+          print "Server = " primary
+          inserted = 1
+        }
+        { print }
+        END {
+          if (in_sec && !inserted) {
+            print "Server = " primary
+          }
+        }
+      ' "$pacman_conf" > "$updated_conf"
+      run_root cp "$updated_conf" "$pacman_conf"
+      rm -f "$updated_conf"
+      echo "==> Added primary mirror ${primary_server_url} to [${repo_name}] in ${pacman_conf}"
+    fi
   else
-    local backup="${pacman_conf}.bak.$(date +%s)"
+    local backup
+    backup="${pacman_conf}.bak.$(date +%s)"
     run_root cp "$pacman_conf" "$backup"
     echo "==> Backed up ${pacman_conf} to ${backup}"
     run_root tee -a "$pacman_conf" >/dev/null <<EOF
 
 [${repo_name}]
 SigLevel = Required DatabaseRequired
-Server = ${server_url}
+Server = ${primary_server_url}
+Server = ${fallback_server_url}
 EOF
     echo "==> Added [${repo_name}] repository to ${pacman_conf}"
   fi

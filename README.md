@@ -52,7 +52,7 @@ bash install-repo.sh
 1. Downloads [`public-key.asc`](public-key.asc) and stops if the fingerprint does not match `29F5 68AE 95EC 9031 8408 C9EA C672 0BEC E8A5 1E58`.
 2. Imports the key into `pacman`'s keyring and trusts it locally (`pacman-key --lsign-key`).
 3. Sets `/etc/pacman.d/gnupg` to mode `755` and its public keyring files (`pubring.gpg`, `trustdb.gpg`) to `644`. Non-root queries such as `pacman -Si` and `omarchy pkg` need read access to verify signed package databases. Private keys stay private.
-4. Backs up `/etc/pacman.conf` to `/etc/pacman.conf.bak.<timestamp>`, then appends the `[nheer]` section if it is missing.
+4. Backs up `/etc/pacman.conf` to `/etc/pacman.conf.bak.<timestamp>`, then adds `[nheer]` (with `https://arch.nheer.io/$arch` as primary mirror and GitHub Releases as fallback) or adds the primary mirror to an existing `[nheer]` section.
 5. Syncs `pacman`'s package databases with `pacman -Sy`.
 
 </details>
@@ -95,11 +95,12 @@ If you prefer to configure `[nheer]` yourself instead of running the script:
    sudo chmod 644 /etc/pacman.d/gnupg/pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg
    ```
 
-3. Back up `/etc/pacman.conf`, then append this section at the end (`pacman` expands `$arch` automatically):
+3. Back up `/etc/pacman.conf`, then append this section at the end (`pacman` expands `$arch` automatically; Cloudflare R2 at `arch.nheer.io` is the primary mirror and GitHub Releases is the fallback):
 
    ```ini
    [nheer]
    SigLevel = Required DatabaseRequired
+   Server = https://arch.nheer.io/$arch
    Server = https://github.com/niklas-heer/arch-repo/releases/download/$arch
    ```
 
@@ -147,7 +148,7 @@ Niklas Heer (Arch Package Signing) <me@nheer.io>
 
 With `SigLevel = Required DatabaseRequired`, `pacman` refuses any package or package database that fails signature verification. A tampered download or swapped release asset fails that check.
 
-**How packages are built.** GitHub Actions builds every package in a clean `archlinux:base-devel` container from the recipes in [`pkgbuilds/`](pkgbuilds/). Each `PKGBUILD` pins the SHA-256 hash of its downloaded files, so `makepkg` stops if a download does not match. The workflow signs the packages and databases, smoke-tests installation with `pacman`, and publishes the files to the [`x86_64` release](https://github.com/niklas-heer/arch-repo/releases/tag/x86_64).
+**How packages are built.** GitHub Actions builds every package in a clean `archlinux:base-devel` container from the recipes in [`pkgbuilds/`](pkgbuilds/). Each `PKGBUILD` pins the SHA-256 hash of its downloaded files, so `makepkg` stops if a download does not match. The workflow signs the packages and databases, smoke-tests installation with `pacman`, and publishes the files to `https://arch.nheer.io/x86_64` (Cloudflare R2) and the [`x86_64` GitHub release](https://github.com/niklas-heer/arch-repo/releases/tag/x86_64).
 
 **What the signatures do not cover.** A signature proves a package came from this repository's build. It does not guarantee the software inside has no bugs. I write and release all twelve packages in this repository myself.
 
@@ -194,7 +195,7 @@ Everything in this section is for maintaining this repository. Users do not need
 
 ### Publishing workflows
 
-- [`publish.yml`](.github/workflows/publish.yml) runs on pushes to `main` that touch `pkgbuilds/`, `scripts/build-repo.sh`, or the workflow itself. It builds all packages with [`scripts/build-repo.sh`](scripts/build-repo.sh), signs them, installs them from the signed local repository as a smoke test, and updates the `x86_64` release.
+- [`publish.yml`](.github/workflows/publish.yml) runs on pushes to `main` that touch `pkgbuilds/`, `scripts/build-repo.sh`, `scripts/publish-r2.py`, or the workflow itself. It builds all packages with [`scripts/build-repo.sh`](scripts/build-repo.sh), signs them, installs them from the signed local repository as a smoke test, publishes them to Cloudflare R2 (`arch.nheer.io`) with [`scripts/publish-r2.py`](scripts/publish-r2.py), and mirrors them to the `x86_64` GitHub release.
 - [`update-packages.yml`](.github/workflows/update-packages.yml) runs hourly. It runs [`scripts/update-packages.py`](scripts/update-packages.py) to compare each `PKGBUILD` against upstream releases and opens a pull request with updated versions and SHA-256 hashes.
 
 ### Add a package
