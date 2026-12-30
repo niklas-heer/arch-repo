@@ -17,8 +17,10 @@ sha256sums_aarch64=('72229219dd6c801af7e20d8b5bed2d9fae953260d93900c03fd1f8a58d9
 
 check() {
   "${srcdir}/besuch" --version | grep -qx "besuch ${pkgver}"
-  "${srcdir}/besuch" run --accept low --block 'exec git' "${srcdir}/examples/report.mr" "${srcdir}/LICENSE" \
-    | grep -q 'Line report'
+  # Besuch 0.1.0 rates files below /var as private, and a build may run there.
+  local report
+  report=$("${srcdir}/besuch" run --accept medium --block 'exec git' "${srcdir}/examples/report.mr" "${srcdir}/LICENSE")
+  grep -q 'Line report' <<<"$report"
 }
 
 package() {
