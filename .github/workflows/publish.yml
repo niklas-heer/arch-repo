@@ -75,7 +75,7 @@ jobs:
           SIGNED: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '1' || '0' }}
         run: |
           unset GNUPGHOME
-          pkgs=(kipferl latchrun morrow quirl repot sceno sideporch tdx vrdx yearwood zdeck zeile)
+          pkgs=(besuch kipferl latchrun morrow quirl repot sceno sideporch tdx vrdx yearwood zdeck zeile)
           if [[ "$SIGNED" == "1" ]]; then
             pacman-key --init
             pacman-key --add public-key.asc
@@ -91,6 +91,8 @@ jobs:
             pacman -U --noconfirm dist/*.pkg.tar.zst
           fi
 
+          besuch --version
+          besuch run --accept low --block 'exec git' /usr/share/besuch/examples/report.mr /etc/hostname | grep -q 'Line report'
           kipferl --version
           latchrun --version
           morrow --version

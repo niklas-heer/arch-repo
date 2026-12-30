@@ -1,0 +1,29 @@
+# Maintainer: Niklas Heer <me@nheer.io>
+pkgname=besuch
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Run small scripts from GitHub and choose what they may do'
+arch=('x86_64' 'aarch64')
+url='https://github.com/morrow-lang/besuch'
+license=('MIT')
+depends=()
+conflicts=('besuch-bin')
+options=('!strip' '!debug')
+
+source_x86_64=("${url}/releases/download/v${pkgver}/besuch-${pkgver}-x86_64-unknown-linux-musl.tar.gz")
+source_aarch64=("${url}/releases/download/v${pkgver}/besuch-${pkgver}-aarch64-unknown-linux-musl.tar.gz")
+sha256sums_x86_64=('cee9b7bb584164aafe61c38b4736c0d7649cd5c573cf7247a3239ea6eb3d3213')
+sha256sums_aarch64=('72229219dd6c801af7e20d8b5bed2d9fae953260d93900c03fd1f8a58d96ec52')
+
+check() {
+  "${srcdir}/besuch" --version | grep -qx "besuch ${pkgver}"
+  "${srcdir}/besuch" run --accept low --block 'exec git' "${srcdir}/examples/report.mr" "${srcdir}/LICENSE" \
+    | grep -q 'Line report'
+}
+
+package() {
+  install -Dm755 "${srcdir}/besuch" "${pkgdir}/usr/bin/besuch"
+  install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}" "${srcdir}/LICENSE" "${srcdir}/THIRD_PARTY_LICENSES.txt"
+  install -Dm644 "${srcdir}/README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+  install -Dm644 -t "${pkgdir}/usr/share/besuch/examples" "${srcdir}"/examples/*.mr
+}
