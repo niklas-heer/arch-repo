@@ -92,7 +92,7 @@ jobs:
           fi
 
           besuch --version
-          besuch run --accept low --block 'exec git' /usr/share/besuch/examples/report.mr /etc/hostname | grep -q 'Line report'
+          (cd "$(mktemp -d)" && echo hello > notes.txt && besuch run --accept low --block 'exec git' /usr/share/besuch/examples/report.mr notes.txt | grep -q 'Line report')
           kipferl --version
           latchrun --version
           morrow --version
