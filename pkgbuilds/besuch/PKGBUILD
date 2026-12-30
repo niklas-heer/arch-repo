@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=besuch
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='Run small scripts from GitHub and choose what they may do'
 arch=('x86_64' 'aarch64')
@@ -12,8 +12,8 @@ options=('!strip' '!debug')
 
 source_x86_64=("${url}/releases/download/v${pkgver}/besuch-${pkgver}-x86_64-unknown-linux-musl.tar.gz")
 source_aarch64=("${url}/releases/download/v${pkgver}/besuch-${pkgver}-aarch64-unknown-linux-musl.tar.gz")
-sha256sums_x86_64=('cee9b7bb584164aafe61c38b4736c0d7649cd5c573cf7247a3239ea6eb3d3213')
-sha256sums_aarch64=('72229219dd6c801af7e20d8b5bed2d9fae953260d93900c03fd1f8a58d96ec52')
+sha256sums_x86_64=('338499207f4b093e87247d7cfed0e327c6ed0a0e66ecdc1981093cd763a5a3fc')
+sha256sums_aarch64=('7cdc28155562884696e518ea1988d403616ac36c0bd5bbf481e4e740e4ee0149')
 
 check() {
   "${srcdir}/besuch" --version | grep -qx "besuch ${pkgver}"
