@@ -112,6 +112,7 @@ If you prefer to configure `[nheer]` yourself instead of running the script:
 
 | Package | What it does | Upstream |
 | --- | --- | --- |
+| `besuch` | Runs scripts from GitHub and lets you choose what they may do. | [morrow-lang/besuch](https://github.com/morrow-lang/besuch) |
 | `kipferl` | Turns Python command-line apps into standalone binaries. | [niklas-heer/kipferl](https://github.com/niklas-heer/kipferl) |
 | `latchrun` | Runs local command sessions with scoped credential access. | [niklas-heer/latchrun](https://github.com/niklas-heer/latchrun) |
 | `morrow` | Embeddable, statically typed, deterministic sandboxed language CLI, LSP, and C/C++ FFI library. | [morrow-lang/morrow](https://github.com/morrow-lang/morrow) |

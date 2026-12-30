@@ -150,8 +150,8 @@ test("a cold cache requests only the public manifest set, then reuses it and iso
   assert.equal(warm.brew.versions.repot, "9.2.3");
   assert.equal(warm.cask.versions.zeile, "9.2.3");
   assert.deepEqual(warm.arch.versions, snapshot.arch.versions);
-  assert.equal(calls.size, 19);
-  assert.equal(requests.mock.callCount(), 19);
+  assert.equal(calls.size, 20);
+  assert.equal(requests.mock.callCount(), 20);
   store.clear();
   limited = true;
   const alternate = await (await request()).json();

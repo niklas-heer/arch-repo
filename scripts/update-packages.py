@@ -23,6 +23,12 @@ class PackageSpec:
 
 PACKAGES: list[PackageSpec] = [
     PackageSpec(
+        name="besuch",
+        repo="morrow-lang/besuch",
+        x86_64_asset="besuch-{version}-x86_64-unknown-linux-musl.tar.gz",
+        aarch64_asset="besuch-{version}-aarch64-unknown-linux-musl.tar.gz",
+    ),
+    PackageSpec(
         name="kipferl",
         repo="niklas-heer/kipferl",
         x86_64_asset="kipferl-linux-x86_64",
