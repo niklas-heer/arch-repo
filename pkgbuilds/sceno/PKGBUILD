@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=sceno
-pkgver=0.6.2
+pkgver=0.6.3
 pkgrel=1
 pkgdesc='Declarative architecture diagrams and slide decks from KDL'
 arch=('x86_64' 'aarch64')
@@ -13,8 +13,8 @@ options=('!strip' '!debug')
 
 source_x86_64=("sceno-${pkgver}-x86_64.tar.gz::${url}/releases/download/v${pkgver}/sceno_linux_amd64.tar.gz")
 source_aarch64=("sceno-${pkgver}-aarch64.tar.gz::${url}/releases/download/v${pkgver}/sceno_linux_arm64.tar.gz")
-sha256sums_x86_64=('82615e815876d7ab15ed9cd02bfd1509009daf0273862e29c1ba5b48813a9a83')
-sha256sums_aarch64=('59faf56e5fe87261d1cd8cf44b554e055e1c6ee90dba6686491911e684005042')
+sha256sums_x86_64=('3ab2e36c565e83aee524e72fd3e7037ba91c29ffb3b7c15d80cb84dfb13a2386')
+sha256sums_aarch64=('b3ef9c7a0ee630e450b9c943dde50132c3cf51eac46910f53664949225137c69')
 
 check() {
   "${srcdir}/sceno" version | grep -q "sceno ${pkgver}"
