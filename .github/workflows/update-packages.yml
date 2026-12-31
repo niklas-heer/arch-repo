@@ -45,31 +45,54 @@ jobs:
         run: |
           stamp=$(date -u +%Y%m%d-%H%M)
           branch="update/packages-${stamp}"
-          # Skip if an automated update PR is already open. If an earlier dispatch failed and
-          # its head commit has no build check yet, start the check now instead.
-          open_pr=$(gh pr list --state open --search "head:update/packages-" \
-            --json headRefName,headRefOid --jq '.[0] // empty | "\(.headRefName) \(.headRefOid)"')
-          if [[ -n "$open_pr" ]]; then
-            read -r open_branch open_sha <<<"$open_pr"
-            runs=$(gh run list --workflow publish.yml --commit "$open_sha" --json databaseId --jq length)
-            if [[ "$runs" -eq 0 ]]; then
-              echo "Starting the missing build check for $open_branch."
-              gh workflow run publish.yml --ref "$open_branch"
-            fi
-            echo "An automated package update PR is already open; skipping duplicate PR."
-            exit 0
-          fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          title="chore(pkgs): update ${PKGS}"
+          body="Updates PKGBUILDs for: ${PKGS} using verified upstream release checksums. Merge to build, GPG-sign, and publish the updated packages."
+
+          # Only one automated update PR is open at a time. A later update joins it, so that a
+          # PR that waits for its merge does not hold back the other packages.
+          open_pr=$(gh pr list --state open --search "head:update/packages-" \
+            --json number,headRefName --jq '.[0] // empty | "\(.number) \(.headRefName)"')
+          if [[ -n "$open_pr" ]]; then
+            read -r number open_branch <<<"$open_pr"
+            others=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${number}/commits" --paginate \
+              --jq '.[].commit.author.email' | grep -cvF "$(git config user.email)" || true)
+            git fetch --depth 1 origin "$open_branch"
+            mapfile -t files < <(git diff --name-only -- pkgbuilds/)
+            if git diff --quiet FETCH_HEAD -- "${files[@]}"; then
+              echo "PR #${number} already has these updates."
+            elif [[ "$others" -gt 0 ]]; then
+              echo "::warning::PR #${number} has commits by a person, so it stays as it is. Merge it to get: ${PKGS}."
+              exit 0
+            else
+              # Commit the updated files on top of the open branch and leave the rest of it alone.
+              git update-ref "refs/heads/${open_branch}" FETCH_HEAD
+              git symbolic-ref HEAD "refs/heads/${open_branch}"
+              git reset -q
+              git add "${files[@]}"
+              git commit -m "$title"
+              git push origin "$open_branch"
+              gh api -X PATCH "repos/${GITHUB_REPOSITORY}/pulls/${number}" -f title="$title" -f body="$body" --silent
+            fi
+            # Start the build check, unless this commit has one.
+            sha=$(git ls-remote origin "refs/heads/${open_branch}" | cut -f1)
+            runs=$(gh run list --workflow publish.yml --commit "$sha" --json databaseId --jq length)
+            if [[ "$runs" -eq 0 ]]; then
+              gh workflow run publish.yml --ref "$open_branch"
+            fi
+            exit 0
+          fi
+
           git checkout -b "$branch"
           git add pkgbuilds/
-          git commit -m "chore(pkgs): update ${PKGS}"
+          git commit -m "$title"
           git push origin "$branch"
           gh pr create \
             --base main \
             --head "$branch" \
-            --title "chore(pkgs): update ${PKGS}" \
-            --body "Updates PKGBUILDs for: ${PKGS} using verified upstream release checksums. Merge to build, GPG-sign, and publish the updated packages."
+            --title "$title" \
+            --body "$body"
           # GitHub starts no pull_request workflows for a PR opened with GITHUB_TOKEN, so the PR
           # would show no checks. A workflow_dispatch run is allowed and reports on the same commit.
           gh workflow run publish.yml --ref "$branch"
