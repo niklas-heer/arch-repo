@@ -1,6 +1,6 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=tdx
-pkgver=1.0.0
+pkgver=1.0.1
 pkgrel=1
 pkgdesc='Your todos, in markdown, at terminal speed'
 arch=('x86_64' 'aarch64')
@@ -19,8 +19,8 @@ source=("tdx-${pkgver}-LICENSE::https://raw.githubusercontent.com/niklas-heer/td
 source_x86_64=("tdx-${pkgver}-x86_64::${url}/releases/download/v${pkgver}/tdx-linux-amd64")
 source_aarch64=("tdx-${pkgver}-aarch64::${url}/releases/download/v${pkgver}/tdx-linux-arm64")
 sha256sums=('293272d554b42785d56d4b35f0f4f608f837811ce476f72e5128b2b5690b58b8')
-sha256sums_x86_64=('ea1bd3293dde81d303e5f7c201e0dfc0d6760c90c8ccd29eff13a119d0781f13')
-sha256sums_aarch64=('7ca6df93271433343560b3da418ccf1cb526e2760080487d8bcff90e4f473b79')
+sha256sums_x86_64=('0631d179b85282750729ca5880acbf48c6febcc263dee7875c067118bfaafd7a')
+sha256sums_aarch64=('e64e0e82e0761e17cbc2a5e78b563d6134cac3f76bd2542637c0d126d291fa7a')
 noextract=("tdx-${pkgver}-x86_64" "tdx-${pkgver}-aarch64")
 
 check() {
