@@ -1,19 +1,26 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=besuch
-pkgver=0.6.0
+pkgver=0.7.0
 pkgrel=1
 pkgdesc='Run small scripts from GitHub and choose what they may do'
 arch=('x86_64' 'aarch64')
 url='https://github.com/morrow-lang/besuch'
 license=('MIT')
-depends=()
+depends=('glibc' 'gcc-libs')
+# besuch-window loads these when it opens a window. Besuch itself needs none of them.
+optdepends=('fontconfig: windows'
+            'freetype2: windows'
+            'libxkbcommon: windows'
+            'libx11: windows on X11'
+            'libxi: windows on X11'
+            'libxrandr: windows on X11')
 conflicts=('besuch-bin')
 options=('!strip' '!debug')
 
 source_x86_64=("${url}/releases/download/v${pkgver}/besuch-${pkgver}-x86_64-unknown-linux-musl.tar.gz")
 source_aarch64=("${url}/releases/download/v${pkgver}/besuch-${pkgver}-aarch64-unknown-linux-musl.tar.gz")
-sha256sums_x86_64=('aea34ea487a29dbb6634676a23ccba04726762317e76949d56e64b9f133ab721')
-sha256sums_aarch64=('d1b556294aabcf6fd0829479000b485cebc8c21779372abb5498833e8ada72d3')
+sha256sums_x86_64=('288204dfbaa44cb43d2d37239595ac87123fa32454e0b2038798ecbcee2052f4')
+sha256sums_aarch64=('b4e6289cc238c759943016ba6effd8e4a14ec65764ef55042a9df2f06982ebed')
 
 check() {
   "${srcdir}/besuch" --version | grep -qx "besuch ${pkgver}"
@@ -21,10 +28,14 @@ check() {
   local report
   report=$("${srcdir}/besuch" run --accept medium --block 'exec git' "${srcdir}/examples/report.mr" "${srcdir}/LICENSE")
   grep -q 'Line report' <<<"$report"
+  # Without a question, the program for windows closes at once.
+  "${srcdir}/besuch-window" ask </dev/null
 }
 
 package() {
   install -Dm755 "${srcdir}/besuch" "${pkgdir}/usr/bin/besuch"
+  # Besuch looks for it in its own folder.
+  install -Dm755 "${srcdir}/besuch-window" "${pkgdir}/usr/bin/besuch-window"
   install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}" "${srcdir}/LICENSE" "${srcdir}/THIRD_PARTY_LICENSES.txt"
   install -Dm644 "${srcdir}/README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
   install -Dm644 -t "${pkgdir}/usr/share/besuch/examples" "${srcdir}"/examples/*.mr
