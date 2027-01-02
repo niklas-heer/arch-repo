@@ -1,7 +1,7 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=morrow
 pkgver=1.6.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Tiny, statically typed, deterministic, sandboxed embeddable language'
 arch=('x86_64' 'aarch64')
 url='https://github.com/morrow-lang/morrow'

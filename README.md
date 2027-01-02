@@ -136,6 +136,8 @@ Packages from `[nheer]` update with the rest of your system. Run `omarchy update
 
 An hourly workflow checks every package for new upstream releases, verifies its SHA-256 checksums, and opens a pull request here. Merging that pull request builds, signs, and publishes the updated packages.
 
+A published package file never changes. The build keeps the files that are already published and only builds new versions, so a change to a `PKGBUILD` needs a new `pkgver` or `pkgrel`.
+
 ## Trust and verification
 
 Adding a third-party repository means trusting its maintainer, because `pacman` installs packages as root. Here is what the signatures verify and what they do not.
@@ -196,7 +198,7 @@ Everything in this section is for maintaining this repository. Users do not need
 
 ### Publishing workflows
 
-- [`publish.yml`](.github/workflows/publish.yml) runs on pushes to `main` that touch `pkgbuilds/`, `scripts/build-repo.sh`, `scripts/publish-r2.py`, or the workflow itself. It builds all packages with [`scripts/build-repo.sh`](scripts/build-repo.sh), signs them, installs them from the signed local repository as a smoke test, publishes them to Cloudflare R2 (`arch.nheer.io`) with [`scripts/publish-r2.py`](scripts/publish-r2.py), and mirrors them to the `x86_64` GitHub release.
+- [`publish.yml`](.github/workflows/publish.yml) runs on pushes to `main` that touch `pkgbuilds/`, `scripts/build-repo.sh`, `scripts/publish-r2.py`, or the workflow itself. It builds and signs new package versions with [`scripts/build-repo.sh`](scripts/build-repo.sh), keeps the packages that are already published, installs all of them from the signed local repository as a smoke test, publishes them to Cloudflare R2 (`arch.nheer.io`) with [`scripts/publish-r2.py`](scripts/publish-r2.py), and mirrors them to the `x86_64` GitHub release.
 - [`update-packages.yml`](.github/workflows/update-packages.yml) runs hourly. It runs [`scripts/update-packages.py`](scripts/update-packages.py) to compare each `PKGBUILD` against upstream releases and opens a pull request with updated versions and SHA-256 hashes.
 
 ### Add a package
@@ -205,6 +207,10 @@ Everything in this section is for maintaining this repository. Users do not need
 2. Add the package to `PACKAGES` in `scripts/update-packages.py` if it uses GitHub releases with SHA-256 checksums.
 3. Add it to the install check in `.github/workflows/publish.yml` and to the package table in this README.
 4. Merge to `main`. GitHub Actions builds, signs, and publishes it.
+
+### Go back to an older version
+
+Keep the older `pkgver`, but set `pkgrel` higher than any release of that version published before. Publishing removes old package files from the server, while Cloudflare can keep serving a copy for a year. A rebuild under the old file name would not match that copy.
 
 ### Build and sign locally
 
@@ -222,6 +228,6 @@ After updating the key or passphrase in 1Password, sync both to GitHub Actions s
 ./scripts/sync-gh-secrets.sh
 ```
 
-A new key also requires replacing `public-key.asc` and updating the fingerprint in this README, `scripts/install-repo.sh`, `scripts/build-repo.sh`, and `.github/workflows/publish.yml`.
+A new key also requires replacing `public-key.asc` and updating the fingerprint in this README, `scripts/install-repo.sh`, `scripts/build-repo.sh`, and `.github/workflows/publish.yml`. Raise `pkgrel` in every `PKGBUILD` in the same change. The build stops at published packages that the old key signed, and a new `pkgrel` makes it build and sign them again.
 
 </details>

@@ -2,7 +2,8 @@
 """Sync built Arch repository files to Cloudflare R2 over S3 SigV4.
 
 Upload order keeps clients consistent during updates:
-1. Package archives and their signatures (immutable cache, skipped if MD5 matches).
+1. Package archives and their signatures (immutable cache, skipped if MD5 matches). A published
+   package is never replaced, because caches keep serving the old bytes under the same name.
 2. Repository databases and file lists (no-cache so edge revalidates immediately).
 3. Removal of stale objects no longer present in the local dist directory.
 """
@@ -243,10 +244,21 @@ def sync_directory(
     skipped = 0
     deleted = 0
 
+    local_md5s = {p: hashlib.md5(p.read_bytes()).hexdigest() for p in packages}
+    changed = [
+        p.name
+        for p in packages
+        if existing.get(f"{prefix_slash}{p.name}", local_md5s[p]) != local_md5s[p]
+    ]
+    if changed:
+        raise RuntimeError(
+            f"Already published with other contents: {', '.join(changed)}. "
+            "Re-run the failed publish job with its original build, or raise pkgrel."
+        )
+
     for path in packages:
         key = f"{prefix_slash}{path.name}"
-        local_md5 = hashlib.md5(path.read_bytes()).hexdigest()
-        if existing.get(key) == local_md5:
+        if existing.get(key) == local_md5s[path]:
             print(f"skip   {key} (unchanged)")
             skipped += 1
             continue

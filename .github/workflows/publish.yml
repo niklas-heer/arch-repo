@@ -8,6 +8,8 @@ on:
       - 'scripts/build-repo.sh'
       - 'scripts/publish-r2.py'
       - 'scripts/test_publish_r2.py'
+      - 'scripts/update-packages.py'
+      - 'scripts/test_update_packages.py'
       - '.github/workflows/publish.yml'
   pull_request:
     paths:
@@ -15,6 +17,8 @@ on:
       - 'scripts/build-repo.sh'
       - 'scripts/publish-r2.py'
       - 'scripts/test_publish_r2.py'
+      - 'scripts/update-packages.py'
+      - 'scripts/test_update_packages.py'
       - '.github/workflows/publish.yml'
   workflow_dispatch:
 
@@ -41,8 +45,8 @@ jobs:
 
       - uses: actions/checkout@v7.0.1
 
-      - name: Test R2 publish script
-        run: python -m unittest scripts/test_publish_r2.py
+      - name: Test publish and update scripts
+        run: python -m unittest scripts/test_publish_r2.py scripts/test_update_packages.py
 
       - name: Import signing key
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -167,3 +171,13 @@ jobs:
           done
 
           gh release upload "$tag" dist/* --clobber
+
+      - name: Check that the public mirror serves the packages in the database
+        run: |
+          cd dist
+          check() {
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 \
+              "https://arch.nheer.io/x86_64/$1" -o "$RUNNER_TEMP/$1" && cmp "$1" "$RUNNER_TEMP/$1"
+          }
+          export -f check
+          printf '%s\n' *.pkg.tar.zst *.pkg.tar.zst.sig | xargs -P 6 -I{} bash -c 'check {}'

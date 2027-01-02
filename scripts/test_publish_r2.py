@@ -67,6 +67,18 @@ class PublishR2Tests(unittest.TestCase):
                 ],
             )
 
+    def test_refuses_to_replace_a_published_package(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dist = pathlib.Path(tmp)
+            (dist / "new-1-1-x86_64.pkg.tar.zst").write_bytes(b"new")
+            (dist / "pkg-1-1-x86_64.pkg.tar.zst").write_bytes(b"rebuilt")
+            (dist / "nheer.db").write_bytes(b"db")
+            client = FakeR2Client({"x86_64/pkg-1-1-x86_64.pkg.tar.zst": "0ld"})
+
+            with self.assertRaisesRegex(RuntimeError, "pkg-1-1-x86_64"):
+                publish_r2.sync_directory(client, dist, "x86_64")
+            self.assertEqual(client.ops, [])
+
     def test_dry_run_performs_no_mutations(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             dist = pathlib.Path(tmp)

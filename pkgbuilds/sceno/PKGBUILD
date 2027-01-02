@@ -1,7 +1,7 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=sceno
 pkgver=0.6.3
-pkgrel=1
+pkgrel=2
 pkgdesc='Declarative architecture diagrams and slide decks from KDL'
 arch=('x86_64' 'aarch64')
 url='https://github.com/niklas-heer/sceno'

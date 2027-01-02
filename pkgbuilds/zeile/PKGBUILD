@@ -1,7 +1,7 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=zeile
 pkgver=1.8.1
-pkgrel=1
+pkgrel=2
 pkgdesc='GPU-rendered modal code editor in Rust powered by Rune and Morrow'
 arch=('x86_64')
 url='https://github.com/niklas-heer/zeile'

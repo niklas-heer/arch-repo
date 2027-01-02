@@ -1,7 +1,7 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=yearwood
 pkgver=0.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Embedded database with writable branches and replayable history'
 arch=('x86_64')
 url='https://github.com/niklas-heer/yearwood'
