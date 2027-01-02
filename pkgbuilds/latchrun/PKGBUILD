@@ -1,7 +1,7 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=latchrun
 pkgver=0.5.1
-pkgrel=1
+pkgrel=2
 pkgdesc='Local command sessions with scoped credential access'
 arch=('x86_64' 'aarch64')
 url='https://github.com/niklas-heer/latchrun'

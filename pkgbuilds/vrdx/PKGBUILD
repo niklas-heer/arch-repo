@@ -1,7 +1,7 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=vrdx
 pkgver=0.5.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Engineering decisions in portable Markdown'
 arch=('x86_64' 'aarch64')
 url='https://github.com/niklas-heer/vrdx'

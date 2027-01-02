@@ -1,7 +1,7 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=repot
 pkgver=0.4.7
-pkgrel=1
+pkgrel=2
 pkgdesc='Keep every Git repository on a machine organised, current and portable'
 arch=('x86_64' 'aarch64')
 url='https://github.com/niklas-heer/repot'

@@ -1,7 +1,7 @@
 # Maintainer: Niklas Heer <me@nheer.io>
 pkgname=sideporch
 pkgver=0.8.2
-pkgrel=1
+pkgrel=2
 pkgdesc='Small, self-hosted team chat that ships as one static binary'
 arch=('x86_64' 'aarch64')
 url='https://github.com/niklas-heer/sideporch'
