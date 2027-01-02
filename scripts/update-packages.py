@@ -164,6 +164,12 @@ def update_pkgbuild_text(
             updated,
             "sha256sums_aarch64",
         )
+    if current_ver == version and updated != pkgbuild_text:
+        # Upstream replaced its files. The published package keeps its name, so this needs a new one.
+        rel = re.search(r"^pkgrel=(\d+)$", updated, re.MULTILINE)
+        if not rel:
+            raise ValueError("Could not locate pkgrel in PKGBUILD")
+        updated = replace_once(r"^pkgrel=.*$", f"pkgrel={int(rel.group(1)) + 1}", updated, "pkgrel")
     return updated
 
 

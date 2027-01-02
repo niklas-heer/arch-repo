@@ -136,6 +136,8 @@ Packages from `[nheer]` update with the rest of your system. Run `omarchy update
 
 An hourly workflow checks every package for new upstream releases, verifies its SHA-256 checksums, and opens a pull request here. Merging that pull request builds, signs, and publishes the updated packages.
 
+A published package file never changes. The build keeps the files that are already published and only builds new versions, so a change to a `PKGBUILD` needs a new `pkgver` or `pkgrel`.
+
 ## Trust and verification
 
 Adding a third-party repository means trusting its maintainer, because `pacman` installs packages as root. Here is what the signatures verify and what they do not.
